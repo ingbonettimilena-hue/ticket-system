@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar Sesión - Sistema de Tickets</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <style>
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+        }
+
+        .login-card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            max-width: 450px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .login-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .login-header h1 {
+            font-size: 1.75rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .login-header p {
+            opacity: 0.9;
+            font-size: 0.95rem;
+        }
+
+        .login-body {
+            padding: 2rem;
+        }
+
+        .login-footer {
+            background-color: #f8f9fa;
+            padding: 1.5rem;
+            text-align: center;
+            font-size: 0.875rem;
+            color: #6c757d;
+        }
+
+        .login-footer a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .login-footer a:hover {
+            text-decoration: underline;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-icon {
+            position: relative;
+        }
+
+        .form-icon input {
+            padding-left: 2.5rem;
+        }
+
+        .form-icon::before {
+            content: '';
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 20px;
+            height: 20px;
+            background-size: contain;
+            opacity: 0.5;
+        }
+
+        .remember-forgot {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            font-size: 0.875rem;
+        }
+
+        .remember-forgot a {
+            color: #667eea;
+            text-decoration: none;
+        }
+
+        .remember-forgot a:hover {
+            text-decoration: underline;
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 0.875rem;
+            font-size: 1rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .checkbox-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .checkbox-wrapper input[type="checkbox"] {
+            width: auto;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-card fade-in">
+            <div class="login-header">
+                <h1>🎫 Sistema de Tickets</h1>
+                <p>Ingrese sus credenciales para continuar</p>
+            </div>
+
+            <div class="login-body">
+                <!-- Mensaje de error/éxito -->
+                <div id="message-container"></div>
+
+                <form id="loginForm" method="POST" action="auth/login.php">
+                    <div class="form-group">
+                        <label class="form-label" for="username">Usuario o Email</label>
+                        <div class="form-icon">
+                            <input 
+                                type="text" 
+                                class="form-control" 
+                                id="username" 
+                                name="username" 
+                                placeholder="Ingrese su usuario o email"
+                                required
+                                autofocus
+                            >
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="password">Contraseña</label>
+                        <div class="form-icon">
+                            <input 
+                                type="password" 
+                                class="form-control" 
+                                id="password" 
+                                name="password" 
+                                placeholder="Ingrese su contraseña"
+                                required
+                            >
+                        </div>
+                    </div>
+
+                    <div class="remember-forgot">
+                        <div class="checkbox-wrapper">
+                            <input type="checkbox" id="remember" name="remember">
+                            <label for="remember">Recordarme</label>
+                        </div>
+                        <a href="forgot-password.html">¿Olvidó su contraseña?</a>
+                    </div>
+
+                    <input type="hidden" name="csrf_token" value="">
+
+                    <button type="submit" class="btn-login">
+                        Iniciar Sesión
+                    </button>
+                </form>
+            </div>
+
+            <div class="login-footer">
+                <p>¿No tiene una cuenta? <a href="register.html">Regístrese aquí</a></p>
+                <p style="margin-top: 1rem; font-size: 0.8rem;">
+                    Usuario por defecto: <strong>admin</strong> | Contraseña: <strong>admin123</strong>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Validación básica del formulario
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+
+            if (!username || !password) {
+                e.preventDefault();
+                showMessage('Por favor complete todos los campos', 'danger');
+                return false;
+            }
+
+            if (password.length < 6) {
+                e.preventDefault();
+                showMessage('La contraseña debe tener al menos 6 caracteres', 'danger');
+                return false;
+            }
+        });
+
+        function showMessage(message, type) {
+            const container = document.getElementById('message-container');
+            container.innerHTML = `
+                <div class="alert alert-${type}">
+                    ${message}
+                </div>
+            `;
+            
+            setTimeout(() => {
+                container.innerHTML = '';
+            }, 5000);
+        }
+
+        // Mostrar mensajes de la URL (si existen)
+        window.addEventListener('DOMContentLoaded', function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const error = urlParams.get('error');
+            const success = urlParams.get('success');
+
+            if (error) {
+                showMessage(decodeURIComponent(error), 'danger');
+            }
+            if (success) {
+                showMessage(decodeURIComponent(success), 'success');
+            }
+        });
+    </script>
+</body>
+</html>
+<!-- Made with Bob -->

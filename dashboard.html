@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Sistema de Tickets</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+    <!-- Header y Navegación -->
+    <header class="header">
+        <nav class="navbar">
+            <a href="dashboard.html" class="navbar-brand">
+                🎫 Sistema de Tickets
+            </a>
+            
+            <ul class="navbar-menu">
+                <li><a href="dashboard.html" class="active">Dashboard</a></li>
+                <li><a href="tickets.html">Tickets</a></li>
+                <li><a href="new-ticket.html">Nuevo Ticket</a></li>
+                <li><a href="reports.html">Reportes</a></li>
+                <li><a href="users.html">Usuarios</a></li>
+                
+                <li class="user-menu">
+                    <a href="#" style="display: flex; align-items: center; gap: 0.5rem;">
+                        👤 Admin Usuario
+                        <span style="font-size: 0.7rem;">▼</span>
+                    </a>
+                    <div class="user-dropdown">
+                        <a href="profile.html">Mi Perfil</a>
+                        <a href="settings.html">Configuración</a>
+                        <hr style="margin: 0.5rem 0; border: none; border-top: 1px solid #dee2e6;">
+                        <a href="logout.php">Cerrar Sesión</a>
+                    </div>
+                </li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Contenido Principal -->
+    <main style="padding: 2rem 0;">
+        <div class="container">
+            <!-- Título de la página -->
+            <div style="margin-bottom: 2rem;">
+                <h1 style="font-size: 2rem; margin-bottom: 0.5rem;">Dashboard</h1>
+                <p style="color: #6c757d;">Resumen general del sistema de tickets</p>
+            </div>
+
+            <!-- Estadísticas Principales -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon" style="background-color: #e3f2fd;">
+                        <span style="color: #007bff; font-size: 2rem;">📋</span>
+                    </div>
+                    <div class="stat-content">
+                        <h3>156</h3>
+                        <p>Total Tickets</p>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon" style="background-color: #fff3cd;">
+                        <span style="color: #ffc107; font-size: 2rem;">⏳</span>
+                    </div>
+                    <div class="stat-content">
+                        <h3>42</h3>
+                        <p>Tickets Abiertos</p>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon" style="background-color: #d4edda;">
+                        <span style="color: #28a745; font-size: 2rem;">✅</span>
+                    </div>
+                    <div class="stat-content">
+                        <h3>98</h3>
+                        <p>Tickets Resueltos</p>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon" style="background-color: #f8d7da;">
+                        <span style="color: #dc3545; font-size: 2rem;">🔥</span>
+                    </div>
+                    <div class="stat-content">
+                        <h3>8</h3>
+                        <p>Urgentes</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gráficos y Tablas -->
+            <div class="row">
+                <!-- Tickets Recientes -->
+                <div class="col-8">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span>Tickets Recientes</span>
+                                <a href="tickets.html" class="btn btn-sm btn-primary">Ver Todos</a>
+                            </div>
+                        </div>
+                        <div class="card-body" style="padding: 0;">
+                            <div class="table-responsive">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>Ticket</th>
+                                            <th>Asunto</th>
+                                            <th>Cliente</th>
+                                            <th>Prioridad</th>
+                                            <th>Estado</th>
+                                            <th>Fecha</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><strong>#TKT-20260525-0001</strong></td>
+                                            <td>Error en el sistema de pagos</td>
+                                            <td>Juan Pérez</td>
+                                            <td><span class="badge priority-urgente">Urgente</span></td>
+                                            <td><span class="badge status-abierto">Abierto</span></td>
+                                            <td>25/05/2026 10:30</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>#TKT-20260525-0002</strong></td>
+                                            <td>Consulta sobre facturación</td>
+                                            <td>María García</td>
+                                            <td><span class="badge priority-media">Media</span></td>
+                                            <td><span class="badge status-en_proceso">En Proceso</span></td>
+                                            <td>25/05/2026 09:15</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>#TKT-20260524-0015</strong></td>
+                                            <td>Solicitud de cambio de plan</td>
+                                            <td>Carlos López</td>
+                                            <td><span class="badge priority-baja">Baja</span></td>
+                                            <td><span class="badge status-resuelto">Resuelto</span></td>
+                                            <td>24/05/2026 16:45</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>#TKT-20260524-0014</strong></td>
+                                            <td>Problema con acceso al portal</td>
+                                            <td>Ana Martínez</td>
+                                            <td><span class="badge priority-alta">Alta</span></td>
+                                            <td><span class="badge status-en_proceso">En Proceso</span></td>
+                                            <td>24/05/2026 14:20</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>#TKT-20260524-0013</strong></td>
+                                            <td>Actualización de datos personales</td>
+                                            <td>Pedro Rodríguez</td>
+                                            <td><span class="badge priority-baja">Baja</span></td>
+                                            <td><span class="badge status-cerrado">Cerrado</span></td>
+                                            <td>24/05/2026 11:00</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Panel Lateral -->
+                <div class="col-4">
+                    <!-- Tickets por Estado -->
+                    <div class="card mb-3">
+                        <div class="card-header">Tickets por Estado</div>
+                        <div class="card-body">
+                            <div style="margin-bottom: 1rem;">
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span>Abiertos</span>
+                                    <strong>42</strong>
+                                </div>
+                                <div style="background-color: #e9ecef; height: 8px; border-radius: 4px; overflow: hidden;">
+                                    <div style="background-color: #007bff; height: 100%; width: 27%;"></div>
+                                </div>
+                            </div>
+
+                            <div style="margin-bottom: 1rem;">
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span>En Proceso</span>
+                                    <strong>16</strong>
+                                </div>
+                                <div style="background-color: #e9ecef; height: 8px; border-radius: 4px; overflow: hidden;">
+                                    <div style="background-color: #ffc107; height: 100%; width: 10%;"></div>
+                                </div>
+                            </div>
+
+                            <div style="margin-bottom: 1rem;">
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span>Resueltos</span>
+                                    <strong>98</strong>
+                                </div>
+                                <div style="background-color: #e9ecef; height: 8px; border-radius: 4px; overflow: hidden;">
+                                    <div style="background-color: #28a745; height: 100%; width: 63%;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Actividad Reciente -->
+                    <div class="card">
+                        <div class="card-header">Actividad Reciente</div>
+                        <div class="card-body">
+                            <div style="display: flex; flex-direction: column; gap: 1rem;">
+                                <div style="display: flex; gap: 0.75rem;">
+                                    <div style="width: 8px; height: 8px; background-color: #28a745; border-radius: 50%; margin-top: 0.5rem;"></div>
+                                    <div style="flex: 1;">
+                                        <p style="margin: 0; font-size: 0.875rem;"><strong>Ticket #0001</strong> fue asignado a técnico</p>
+                                        <p style="margin: 0; font-size: 0.75rem; color: #6c757d;">Hace 5 minutos</p>
+                                    </div>
+                                </div>
+
+                                <div style="display: flex; gap: 0.75rem;">
+                                    <div style="width: 8px; height: 8px; background-color: #007bff; border-radius: 50%; margin-top: 0.5rem;"></div>
+                                    <div style="flex: 1;">
+                                        <p style="margin: 0; font-size: 0.875rem;">Nuevo comentario en <strong>Ticket #0002</strong></p>
+                                        <p style="margin: 0; font-size: 0.75rem; color: #6c757d;">Hace 15 minutos</p>
+                                    </div>
+                                </div>
+
+                                <div style="display: flex; gap: 0.75rem;">
+                                    <div style="width: 8px; height: 8px; background-color: #ffc107; border-radius: 50%; margin-top: 0.5rem;"></div>
+                                    <div style="flex: 1;">
+                                        <p style="margin: 0; font-size: 0.875rem;"><strong>Ticket #0015</strong> cambió a resuelto</p>
+                                        <p style="margin: 0; font-size: 0.75rem; color: #6c757d;">Hace 1 hora</p>
+                                    </div>
+                                </div>
+
+                                <div style="display: flex; gap: 0.75rem;">
+                                    <div style="width: 8px; height: 8px; background-color: #dc3545; border-radius: 50%; margin-top: 0.5rem;"></div>
+                                    <div style="flex: 1;">
+                                        <p style="margin: 0; font-size: 0.875rem;">Nuevo ticket urgente creado</p>
+                                        <p style="margin: 0; font-size: 0.75rem; color: #6c757d;">Hace 2 horas</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Rendimiento de Técnicos -->
+            <div class="card mt-4">
+                <div class="card-header">Rendimiento de Técnicos</div>
+                <div class="card-body" style="padding: 0;">
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Técnico</th>
+                                    <th>Asignados</th>
+                                    <th>En Proceso</th>
+                                    <th>Resueltos</th>
+                                    <th>Tiempo Promedio</th>
+                                    <th>Rendimiento</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Carlos Técnico</strong></td>
+                                    <td>25</td>
+                                    <td>5</td>
+                                    <td>20</td>
+                                    <td>4.5 horas</td>
+                                    <td>
+                                        <div style="background-color: #e9ecef; height: 8px; border-radius: 4px; overflow: hidden; width: 100px;">
+                                            <div style="background-color: #28a745; height: 100%; width: 80%;"></div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Laura Soporte</strong></td>
+                                    <td>22</td>
+                                    <td>6</td>
+                                    <td>16</td>
+                                    <td>5.2 horas</td>
+                                    <td>
+                                        <div style="background-color: #e9ecef; height: 8px; border-radius: 4px; overflow: hidden; width: 100px;">
+                                            <div style="background-color: #28a745; height: 100%; width: 73%;"></div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Miguel Ayuda</strong></td>
+                                    <td>18</td>
+                                    <td>3</td>
+                                    <td>15</td>
+                                    <td>3.8 horas</td>
+                                    <td>
+                                        <div style="background-color: #e9ecef; height: 8px; border-radius: 4px; overflow: hidden; width: 100px;">
+                                            <div style="background-color: #28a745; height: 100%; width: 83%;"></div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer style="background-color: white; padding: 2rem 0; margin-top: 3rem; border-top: 1px solid #dee2e6;">
+        <div class="container text-center">
+            <p style="color: #6c757d; margin: 0;">© 2026 Sistema de Gestión de Tickets. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+</body>
+</html>
+<!-- Made with Bob -->

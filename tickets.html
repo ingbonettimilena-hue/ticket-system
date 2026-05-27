@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lista de Tickets - Sistema de Tickets</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+    <!-- Header y Navegación -->
+    <header class="header">
+        <nav class="navbar">
+            <a href="dashboard.html" class="navbar-brand">
+                🎫 Sistema de Tickets
+            </a>
+            
+            <ul class="navbar-menu">
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="tickets.html" class="active">Tickets</a></li>
+                <li><a href="new-ticket.html">Nuevo Ticket</a></li>
+                <li><a href="reports.html">Reportes</a></li>
+                <li><a href="users.html">Usuarios</a></li>
+                
+                <li class="user-menu">
+                    <a href="#" style="display: flex; align-items: center; gap: 0.5rem;">
+                        👤 Admin Usuario
+                        <span style="font-size: 0.7rem;">▼</span>
+                    </a>
+                    <div class="user-dropdown">
+                        <a href="profile.html">Mi Perfil</a>
+                        <a href="settings.html">Configuración</a>
+                        <hr style="margin: 0.5rem 0; border: none; border-top: 1px solid #dee2e6;">
+                        <a href="logout.php">Cerrar Sesión</a>
+                    </div>
+                </li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Contenido Principal -->
+    <main style="padding: 2rem 0;">
+        <div class="container">
+            <!-- Título y Acciones -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 style="font-size: 2rem; margin-bottom: 0.5rem;">Tickets</h1>
+                    <p style="color: #6c757d;">Gestión de todos los tickets del sistema</p>
+                </div>
+                <a href="new-ticket.html" class="btn btn-primary">
+                    ➕ Nuevo Ticket
+                </a>
+            </div>
+
+            <!-- Filtros y Búsqueda -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <form id="filterForm" class="row">
+                        <div class="col-3">
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <input 
+                                    type="text" 
+                                    class="form-control" 
+                                    placeholder="🔍 Buscar tickets..."
+                                    id="search"
+                                    name="search"
+                                >
+                            </div>
+                        </div>
+                        
+                        <div class="col-2">
+                            <select class="form-control" id="status" name="status">
+                                <option value="">Todos los estados</option>
+                                <option value="abierto">Abierto</option>
+                                <option value="en_proceso">En Proceso</option>
+                                <option value="pendiente_cliente">Pendiente Cliente</option>
+                                <option value="resuelto">Resuelto</option>
+                                <option value="cerrado">Cerrado</option>
+                            </select>
+                        </div>
+                        
+                        <div class="col-2">
+                            <select class="form-control" id="priority" name="priority">
+                                <option value="">Todas las prioridades</option>
+                                <option value="baja">Baja</option>
+                                <option value="media">Media</option>
+                                <option value="alta">Alta</option>
+                                <option value="urgente">Urgente</option>
+                            </select>
+                        </div>
+                        
+                        <div class="col-2">
+                            <select class="form-control" id="category" name="category">
+                                <option value="">Todas las categorías</option>
+                                <option value="1">Soporte Técnico</option>
+                                <option value="2">Consulta General</option>
+                                <option value="3">Solicitud de Cambio</option>
+                                <option value="4">Facturación</option>
+                                <option value="5">Otro</option>
+                            </select>
+                        </div>
+                        
+                        <div class="col-3">
+                            <div class="d-flex gap-1">
+                                <button type="submit" class="btn btn-primary" style="flex: 1;">
+                                    Filtrar
+                                </button>
+                                <button type="reset" class="btn btn-secondary" style="flex: 1;">
+                                    Limpiar
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Resumen Rápido -->
+            <div class="row mb-4">
+                <div class="col-3">
+                    <div class="card" style="border-left: 4px solid #007bff;">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <p style="margin: 0; color: #6c757d; font-size: 0.875rem;">Abiertos</p>
+                                    <h3 style="margin: 0; font-size: 1.75rem;">42</h3>
+                                </div>
+                                <span style="font-size: 2rem;">📋</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-3">
+                    <div class="card" style="border-left: 4px solid #ffc107;">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <p style="margin: 0; color: #6c757d; font-size: 0.875rem;">En Proceso</p>
+                                    <h3 style="margin: 0; font-size: 1.75rem;">16</h3>
+                                </div>
+                                <span style="font-size: 2rem;">⏳</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-3">
+                    <div class="card" style="border-left: 4px solid #28a745;">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <p style="margin: 0; color: #6c757d; font-size: 0.875rem;">Resueltos Hoy</p>
+                                    <h3 style="margin: 0; font-size: 1.75rem;">12</h3>
+                                </div>
+                                <span style="font-size: 2rem;">✅</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-3">
+                    <div class="card" style="border-left: 4px solid #dc3545;">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <p style="margin: 0; color: #6c757d; font-size: 0.875rem;">Urgentes</p>
+                                    <h3 style="margin: 0; font-size: 1.75rem;">8</h3>
+                                </div>
+                                <span style="font-size: 2rem;">🔥</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabla de Tickets -->
+            <div class="card">
+                <div class="card-body" style="padding: 0;">
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 50px;">
+                                        <input type="checkbox" id="selectAll">
+                                    </th>
+                                    <th>Ticket</th>
+                                    <th>Asunto</th>
+                                    <th>Cliente</th>
+                                    <th>Categoría</th>
+                                    <th>Prioridad</th>
+                                    <th>Estado</th>
+                                    <th>Asignado a</th>
+                                    <th>Fecha</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><input type="checkbox" class="ticket-checkbox"></td>
+                                    <td><strong><a href="ticket-detail.html" style="color: #007bff; text-decoration: none;">#TKT-20260525-0001</a></strong></td>
+                                    <td>Error en el sistema de pagos</td>
+                                    <td>Juan Pérez</td>
+                                    <td><span class="badge badge-danger">Soporte Técnico</span></td>
+                                    <td><span class="badge priority-urgente">Urgente</span></td>
+                                    <td><span class="badge status-abierto">Abierto</span></td>
+                                    <td>Carlos Técnico</td>
+                                    <td>25/05/2026 10:30</td>
+                                    <td>
+                                        <div class="d-flex gap-1">
+                                            <a href="ticket-detail.html" class="btn btn-sm btn-primary" title="Ver">👁️</a>
+                                            <button class="btn btn-sm btn-success" title="Editar">✏️</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                
+                                <tr>
+                                    <td><input type="checkbox" class="ticket-checkbox"></td>
+                                    <td><strong><a href="ticket-detail.html" style="color: #007bff; text-decoration: none;">#TKT-20260525-0002</a></strong></td>
+                                    <td>Consulta sobre facturación</td>
+                                    <td>María García</td>
+                                    <td><span class="badge badge-success">Facturación</span></td>
+                                    <td><span class="badge priority-media">Media</span></td>
+                                    <td><span class="badge status-en_proceso">En Proceso</span></td>
+                                    <td>Laura Soporte</td>
+                                    <td>25/05/2026 09:15</td>
+                                    <td>
+                                        <div class="d-flex gap-1">
+                                            <a href="ticket-detail.html" class="btn btn-sm btn-primary" title="Ver">👁️</a>
+                                            <button class="btn btn-sm btn-success" title="Editar">✏️</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                
+                                <tr>
+                                    <td><input type="checkbox" class="ticket-checkbox"></td>
+                                    <td><strong><a href="ticket-detail.html" style="color: #007bff; text-decoration: none;">#TKT-20260524-0015</a></strong></td>
+                                    <td>Solicitud de cambio de plan</td>
+                                    <td>Carlos López</td>
+                                    <td><span class="badge badge-warning">Solicitud de Cambio</span></td>
+                                    <td><span class="badge priority-baja">Baja</span></td>
+                                    <td><span class="badge status-resuelto">Resuelto</span></td>
+                                    <td>Miguel Ayuda</td>
+                                    <td>24/05/2026 16:45</td>
+                                    <td>
+                                        <div class="d-flex gap-1">
+                                            <a href="ticket-detail.html" class="btn btn-sm btn-primary" title="Ver">👁️</a>
+                                            <button class="btn btn-sm btn-success" title="Editar">✏️</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                
+                                <tr>
+                                    <td><input type="checkbox" class="ticket-checkbox"></td>
+                                    <td><strong><a href="ticket-detail.html" style="color: #007bff; text-decoration: none;">#TKT-20260524-0014</a></strong></td>
+                                    <td>Problema con acceso al portal</td>
+                                    <td>Ana Martínez</td>
+                                    <td><span class="badge badge-danger">Soporte Técnico</span></td>
+                                    <td><span class="badge priority-alta">Alta</span></td>
+                                    <td><span class="badge status-en_proceso">En Proceso</span></td>
+                                    <td>Carlos Técnico</td>
+                                    <td>24/05/2026 14:20</td>
+                                    <td>
+                                        <div class="d-flex gap-1">
+                                            <a href="ticket-detail.html" class="btn btn-sm btn-primary" title="Ver">👁️</a>
+                                            <button class="btn btn-sm btn-success" title="Editar">✏️</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                
+                                <tr>
+                                    <td><input type="checkbox" class="ticket-checkbox"></td>
+                                    <td><strong><a href="ticket-detail.html" style="color: #007bff; text-decoration: none;">#TKT-20260524-0013</a></strong></td>
+                                    <td>Actualización de datos personales</td>
+                                    <td>Pedro Rodríguez</td>
+                                    <td><span class="badge badge-info">Consulta General</span></td>
+                                    <td><span class="badge priority-baja">Baja</span></td>
+                                    <td><span class="badge status-cerrado">Cerrado</span></td>
+                                    <td>Laura Soporte</td>
+                                    <td>24/05/2026 11:00</td>
+                                    <td>
+                                        <div class="d-flex gap-1">
+                                            <a href="ticket-detail.html" class="btn btn-sm btn-primary" title="Ver">👁️</a>
+                                            <button class="btn btn-sm btn-success" title="Editar">✏️</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- Paginación -->
+                <div class="card-footer">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            Mostrando <strong>1-5</strong> de <strong>156</strong> tickets
+                        </div>
+                        <ul class="pagination" style="margin: 0;">
+                            <li><a href="#">‹ Anterior</a></li>
+                            <li><a href="#" class="active">1</a></li>
+                            <li><a href="#">2</a></li>
+                            <li><a href="#">3</a></li>
+                            <li><a href="#">4</a></li>
+                            <li><a href="#">5</a></li>
+                            <li><a href="#">Siguiente ›</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Acciones en Lote -->
+            <div id="bulkActions" style="display: none; margin-top: 1rem;">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="d-flex gap-2 align-items-center">
+                            <span><strong id="selectedCount">0</strong> tickets seleccionados</span>
+                            <button class="btn btn-sm btn-success">Asignar</button>
+                            <button class="btn btn-sm btn-warning">Cambiar Estado</button>
+                            <button class="btn btn-sm btn-info">Cambiar Prioridad</button>
+                            <button class="btn btn-sm btn-danger">Eliminar</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer style="background-color: white; padding: 2rem 0; margin-top: 3rem; border-top: 1px solid #dee2e6;">
+        <div class="container text-center">
+            <p style="color: #6c757d; margin: 0;">© 2026 Sistema de Gestión de Tickets. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Seleccionar todos los checkboxes
+        document.getElementById('selectAll').addEventListener('change', function() {
+            const checkboxes = document.querySelectorAll('.ticket-checkbox');
+            checkboxes.forEach(cb => cb.checked = this.checked);
+            updateBulkActions();
+        });
+
+        // Actualizar acciones en lote
+        document.querySelectorAll('.ticket-checkbox').forEach(checkbox => {
+            checkbox.addEventListener('change', updateBulkActions);
+        });
+
+        function updateBulkActions() {
+            const selected = document.querySelectorAll('.ticket-checkbox:checked').length;
+            const bulkActions = document.getElementById('bulkActions');
+            const selectedCount = document.getElementById('selectedCount');
+            
+            if (selected > 0) {
+                bulkActions.style.display = 'block';
+                selectedCount.textContent = selected;
+            } else {
+                bulkActions.style.display = 'none';
+            }
+        }
+
+        // Limpiar filtros
+        document.querySelector('button[type="reset"]').addEventListener('click', function() {
+            setTimeout(() => {
+                document.getElementById('filterForm').submit();
+            }, 100);
+        });
+    </script>
+</body>
+</html>
+<!-- Made with Bob -->

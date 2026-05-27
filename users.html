@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Usuarios - Sistema de Tickets</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+    <!-- Header y Navegación -->
+    <header class="header">
+        <nav class="navbar">
+            <a href="dashboard.html" class="navbar-brand">
+                🎫 Sistema de Tickets
+            </a>
+            
+            <ul class="navbar-menu">
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="tickets.html">Tickets</a></li>
+                <li><a href="new-ticket.html">Nuevo Ticket</a></li>
+                <li><a href="reports.html">Reportes</a></li>
+                <li><a href="users.html" class="active">Usuarios</a></li>
+                
+                <li class="user-menu">
+                    <a href="#" style="display: flex; align-items: center; gap: 0.5rem;">
+                        👤 Admin Usuario
+                        <span style="font-size: 0.7rem;">▼</span>
+                    </a>
+                    <div class="user-dropdown">
+                        <a href="profile.html">Mi Perfil</a>
+                        <a href="settings.html">Configuración</a>
+                        <hr style="margin: 0.5rem 0; border: none; border-top: 1px solid #dee2e6;">
+                        <a href="logout.php">Cerrar Sesión</a>
+                    </div>
+                </li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Contenido Principal -->
+    <main style="padding: 2rem 0;">
+        <div class="container">
+            <!-- Título y Acciones -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 style="font-size: 2rem; margin-bottom: 0.5rem;">👥 Gestión de Usuarios</h1>
+                    <p style="color: #6c757d;">Administración de usuarios del sistema</p>
+                </div>
+                <button class="btn btn-primary" onclick="openUserModal()">
+                    ➕ Nuevo Usuario
+                </button>
+            </div>
+
+            <!-- Estadísticas de Usuarios -->
+            <div class="row mb-4">
+                <div class="col-3">
+                    <div class="card" style="border-left: 4px solid #007bff;">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <p style="margin: 0; color: #6c757d; font-size: 0.875rem;">Total Usuarios</p>
+                                    <h3 style="margin: 0; font-size: 1.75rem;">48</h3>
+                                </div>
+                                <span style="font-size: 2rem;">👥</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-3">
+                    <div class="card" style="border-left: 4px solid #28a745;">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <p style="margin: 0; color: #6c757d; font-size: 0.875rem;">Activos</p>
+                                    <h3 style="margin: 0; font-size: 1.75rem;">42</h3>
+                                </div>
+                                <span style="font-size: 2rem;">✅</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-3">
+                    <div class="card" style="border-left: 4px solid #ffc107;">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <p style="margin: 0; color: #6c757d; font-size: 0.875rem;">Técnicos</p>
+                                    <h3 style="margin: 0; font-size: 1.75rem;">8</h3>
+                                </div>
+                                <span style="font-size: 2rem;">👨‍💻</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-3">
+                    <div class="card" style="border-left: 4px solid #17a2b8;">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <p style="margin: 0; color: #6c757d; font-size: 0.875rem;">Clientes</p>
+                                    <h3 style="margin: 0; font-size: 1.75rem;">32</h3>
+                                </div>
+                                <span style="font-size: 2rem;">👤</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filtros -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <form class="row">
+                        <div class="col-4">
+                            <input 
+                                type="text" 
+                                class="form-control" 
+                                placeholder="🔍 Buscar por nombre, email o usuario..."
+                            >
+                        </div>
+                        
+                        <div class="col-2">
+                            <select class="form-control">
+                                <option value="">Todos los roles</option>
+                                <option value="admin">Administrador</option>
+                                <option value="supervisor">Supervisor</option>
+                                <option value="tecnico">Técnico</option>
+                                <option value="cliente">Cliente</option>
+                            </select>
+                        </div>
+                        
+                        <div class="col-2">
+                            <select class="form-control">
+                                <option value="">Todos los estados</option>
+                                <option value="1">Activos</option>
+                                <option value="0">Inactivos</option>
+                            </select>
+                        </div>
+                        
+                        <div class="col-4">
+                            <div class="d-flex gap-1">
+                                <button type="submit" class="btn btn-primary" style="flex: 1;">
+                                    Filtrar
+                                </button>
+                                <button type="reset" class="btn btn-secondary" style="flex: 1;">
+                                    Limpiar
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Tabla de Usuarios -->
+            <div class="card">
+                <div class="card-body" style="padding: 0;">
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Usuario</th>
+                                    <th>Nombre Completo</th>
+                                    <th>Email</th>
+                                    <th>Rol</th>
+                                    <th>Estado</th>
+                                    <th>Último Acceso</th>
+                                    <th>Fecha Registro</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>admin</strong></td>
+                                    <td>Administrador del Sistema</td>
+                                    <td>admin@sistema.com</td>
+                                    <td><span class="badge badge-danger">Administrador</span></td>
+                                    <td><span class="badge badge-success">Activo</span></td>
+                                    <td>25/05/2026 14:30</td>
+                                    <td>01/01/2026</td>
+                                    <td>
+                                        <div class="d-flex gap-1">
+                                            <button class="btn btn-sm btn-primary" onclick="viewUser(1)" title="Ver">👁️</button>
+                                            <button class="btn btn-sm btn-success" onclick="editUser(1)" title="Editar">✏️</button>
+                                            <button class="btn btn-sm btn-danger" onclick="deleteUser(1)" title="Desactivar">🚫</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                
+                                <tr>
+                                    <td><strong>carlos.tecnico</strong></td>
+                                    <td>Carlos Técnico</td>
+                                    <td>carlos@sistema.com</td>
+                                    <td><span class="badge badge-warning">Técnico</span></td>
+                                    <td><span class="badge badge-success">Activo</span></td>
+                                    <td>25/05/2026 13:15</td>
+                                    <td>15/01/2026</td>
+                                    <td>
+                                        <div class="d-flex gap-1">
+                                            <button class="btn btn-sm btn-primary" onclick="viewUser(2)" title="Ver">👁️</button>
+                                            <button class="btn btn-sm btn-success" onclick="editUser(2)" title="Editar">✏️</button>
+                                            <button class="btn btn-sm btn-danger" onclick="deleteUser(2)" title="Desactivar">🚫</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                
+                                <tr>
+                                    <td><strong>laura.soporte</strong></td>
+                                    <td>Laura Soporte</td>
+                                    <td>laura@sistema.com</td>
+                                    <td><span class="badge badge-warning">Técnico</span></td>
+                                    <td><span class="badge badge-success">Activo</span></td>
+                                    <td>25/05/2026 12:45</td>
+                                    <td>20/01/2026</td>
+                                    <td>
+                                        <div class="d-flex gap-1">
+                                            <button class="btn btn-sm btn-primary" onclick="viewUser(3)" title="Ver">👁️</button>
+                                            <button class="btn btn-sm btn-success" onclick="editUser(3)" title="Editar">✏️</button>
+                                            <button class="btn btn-sm btn-danger" onclick="deleteUser(3)" title="Desactivar">🚫</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                
+                                <tr>
+                                    <td><strong>miguel.ayuda</strong></td>
+                                    <td>Miguel Ayuda</td>
+                                    <td>miguel@sistema.com</td>
+                                    <td><span class="badge badge-warning">Técnico</span></td>
+                                    <td><span class="badge badge-success">Activo</span></td>
+                                    <td>24/05/2026 18:20</td>
+                                    <td>25/01/2026</td>
+                                    <td>
+                                        <div class="d-flex gap-1">
+                                            <button class="btn btn-sm btn-primary" onclick="viewUser(4)" title="Ver">👁️</button>
+                                            <button class="btn btn-sm btn-success" onclick="editUser(4)" title="Editar">✏️</button>
+                                            <button class="btn btn-sm btn-danger" onclick="deleteUser(4)" title="Desactivar">🚫</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                
+                                <tr>
+                                    <td><strong>juan.perez</strong></td>
+                                    <td>Juan Pérez</td>
+                                    <td>juan@email.com</td>
+                                    <td><span class="badge badge-info">Cliente</span></td>
+                                    <td><span class="badge badge-success">Activo</span></td>
+                                    <td>25/05/2026 10:30</td>
+                                    <td>10/02/2026</td>
+                                    <td>
+                                        <div class="d-flex gap-1">
+                                            <button class="btn btn-sm btn-primary" onclick="viewUser(5)" title="Ver">👁️</button>
+                                            <button class="btn btn-sm btn-success" onclick="editUser(5)" title="Editar">✏️</button>
+                                            <button class="btn btn-sm btn-danger" onclick="deleteUser(5)" title="Desactivar">🚫</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                
+                                <tr style="opacity: 0.6;">
+                                    <td><strong>usuario.inactivo</strong></td>
+                                    <td>Usuario Inactivo</td>
+                                    <td>inactivo@email.com</td>
+                                    <td><span class="badge badge-info">Cliente</span></td>
+                                    <td><span class="badge badge-secondary">Inactivo</span></td>
+                                    <td>20/04/2026 15:00</td>
+                                    <td>05/03/2026</td>
+                                    <td>
+                                        <div class="d-flex gap-1">
+                                            <button class="btn btn-sm btn-primary" onclick="viewUser(6)" title="Ver">👁️</button>
+                                            <button class="btn btn-sm btn-success" onclick="activateUser(6)" title="Activar">✅</button>
+                                            <button class="btn btn-sm btn-danger" onclick="deleteUser(6)" title="Eliminar">🗑️</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- Paginación -->
+                <div class="card-footer">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            Mostrando <strong>1-6</strong> de <strong>48</strong> usuarios
+                        </div>
+                        <ul class="pagination" style="margin: 0;">
+                            <li><a href="#">‹ Anterior</a></li>
+                            <li><a href="#" class="active">1</a></li>
+                            <li><a href="#">2</a></li>
+                            <li><a href="#">3</a></li>
+                            <li><a href="#">4</a></li>
+                            <li><a href="#">Siguiente ›</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal para Crear/Editar Usuario -->
+    <div id="userModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle" style="margin: 0;">Nuevo Usuario</h3>
+                <button class="close-modal" onclick="closeUserModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="userForm">
+                    <div class="form-group">
+                        <label class="form-label" for="modal_username">Usuario *</label>
+                        <input type="text" class="form-control" id="modal_username" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="modal_email">Email *</label>
+                        <input type="email" class="form-control" id="modal_email" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="modal_full_name">Nombre Completo *</label>
+                        <input type="text" class="form-control" id="modal_full_name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="modal_password">Contraseña *</label>
+                        <input type="password" class="form-control" id="modal_password" required>
+                        <small style="color: #6c757d;">Mínimo 6 caracteres</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="modal_role">Rol *</label>
+                        <select class="form-control" id="modal_role" required>
+                            <option value="">Seleccione un rol</option>
+                            <option value="admin">Administrador</option>
+                            <option value="supervisor">Supervisor</option>
+                            <option value="tecnico">Técnico</option>
+                            <option value="cliente">Cliente</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="checkbox-wrapper">
+                            <input type="checkbox" id="modal_active" checked>
+                            <span>Usuario activo</span>
+                        </label>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeUserModal()">Cancelar</button>
+                <button class="btn btn-primary" onclick="saveUser()">Guardar Usuario</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer style="background-color: white; padding: 2rem 0; margin-top: 3rem; border-top: 1px solid #dee2e6;">
+        <div class="container text-center">
+            <p style="color: #6c757d; margin: 0;">© 2026 Sistema de Gestión de Tickets. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Funciones del Modal
+        function openUserModal(userId = null) {
+            const modal = document.getElementById('userModal');
+            const modalTitle = document.getElementById('modalTitle');
+            
+            if (userId) {
+                modalTitle.textContent = 'Editar Usuario';
+                // Aquí cargarías los datos del usuario
+            } else {
+                modalTitle.textContent = 'Nuevo Usuario';
+                document.getElementById('userForm').reset();
+            }
+            
+            modal.classList.add('active');
+        }
+
+        function closeUserModal() {
+            const modal = document.getElementById('userModal');
+            modal.classList.remove('active');
+        }
+
+        function saveUser() {
+            const form = document.getElementById('userForm');
+            if (form.checkValidity()) {
+                alert('Usuario guardado correctamente');
+                closeUserModal();
+                // Aquí enviarías los datos al servidor
+            } else {
+                form.reportValidity();
+            }
+        }
+
+        // Funciones de acciones
+        function viewUser(id) {
+            alert('Ver detalles del usuario ' + id);
+        }
+
+        function editUser(id) {
+            openUserModal(id);
+        }
+
+        function deleteUser(id) {
+            if (confirm('¿Está seguro de desactivar este usuario?')) {
+                alert('Usuario desactivado');
+            }
+        }
+
+        function activateUser(id) {
+            if (confirm('¿Está seguro de activar este usuario?')) {
+                alert('Usuario activado');
+            }
+        }
+
+        // Cerrar modal al hacer clic fuera
+        window.addEventListener('click', function(e) {
+            const modal = document.getElementById('userModal');
+            if (e.target === modal) {
+                closeUserModal();
+            }
+        });
+    </script>
+</body>
+</html>
+<!-- Made with Bob -->

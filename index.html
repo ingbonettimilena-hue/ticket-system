@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Gestión de Tickets</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <style>
+        .hero-section {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .hero-content {
+            max-width: 800px;
+        }
+
+        .hero-content h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            animation: fadeInDown 1s ease;
+        }
+
+        .hero-content p {
+            font-size: 1.25rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+            animation: fadeInUp 1s ease;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            animation: fadeIn 1.5s ease;
+        }
+
+        .hero-buttons .btn {
+            padding: 1rem 2rem;
+            font-size: 1.125rem;
+            font-weight: 600;
+        }
+
+        .btn-light {
+            background-color: white;
+            color: #667eea;
+        }
+
+        .btn-light:hover {
+            background-color: #f8f9fa;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(255, 255, 255, 0.3);
+        }
+
+        .features-section {
+            padding: 4rem 2rem;
+            background-color: white;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .feature-card {
+            text-align: center;
+            padding: 2rem;
+            border-radius: 12px;
+            background: white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .feature-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            color: #333;
+        }
+
+        .feature-card p {
+            color: #6c757d;
+            line-height: 1.6;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hero-content h1 {
+                font-size: 2.5rem;
+            }
+
+            .hero-content p {
+                font-size: 1rem;
+            }
+
+            .hero-buttons {
+                flex-direction: column;
+            }
+
+            .hero-buttons .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="hero-content">
+            <h1>🎫 Sistema de Gestión de Tickets</h1>
+            <!--<p>
+                Plataforma para la gestión eficiente de tickets de soporte. 
+            </p>-->
+            <div class="hero-buttons">
+                <a href="login.html" class="btn btn-light">
+                    🔐 Iniciar Sesión
+                </a>
+                <a href="dashboard.html" class="btn btn-primary" style="background: rgba(255,255,255,0.2); border: 2px solid white;">
+                    📊 Ver Demo
+                </a>
+            </div>
+            
+            <div style="margin-top: 3rem; padding: 1.5rem; background: rgba(255,255,255,0.1); border-radius: 12px; backdrop-filter: blur(10px);">
+                <p style="margin: 0; font-size: 0.9rem; opacity: 0.9;">
+                    <strong>Credenciales de prueba:</strong><br>
+                    Usuario: <code style="background: rgba(255,255,255,0.2); padding: 0.25rem 0.5rem; border-radius: 4px;">admin</code> | 
+                    Contraseña: <code style="background: rgba(255,255,255,0.2); padding: 0.25rem 0.5rem; border-radius: 4px;">admin123</code>
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features-section">
+        <div class="container">
+            <div style="text-align: center; margin-bottom: 3rem;">
+                <h2 style="font-size: 2.5rem; margin-bottom: 1rem;">Características Principales</h2>
+                <p style="color: #6c757d; font-size: 1.125rem;">Todo lo que necesitas para gestionar tu soporte técnico</p>
+            </div>
+
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">📋</div>
+                    <h3>Gestión de Tickets</h3>
+                    <p>Crea, asigna y da seguimiento a tickets de soporte de manera eficiente con un sistema intuitivo.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">👥</div>
+                    <h3>Múltiples Roles</h3>
+                    <p>Sistema de roles completo: Administradores, Supervisores, Técnicos y Clientes con permisos específicos.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">🔔</div>
+                    <h3>Notificaciones</h3>
+                    <p>Mantén a todos informados con notificaciones automáticas por email y en el sistema.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">📊</div>
+                    <h3>Reportes y Estadísticas</h3>
+                    <p>Visualiza el rendimiento del equipo y analiza métricas importantes con reportes detallados.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">🏷️</div>
+                    <h3>Categorías y Prioridades</h3>
+                    <p>Organiza tickets por categorías y establece prioridades para una mejor gestión.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">💬</div>
+                    <h3>Sistema de Comentarios</h3>
+                    <p>Comunicación fluida entre técnicos y clientes con comentarios y notas internas.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">📎</div>
+                    <h3>Archivos Adjuntos</h3>
+                    <p>Adjunta documentos, imágenes y archivos relevantes a cada ticket.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">📧</div>
+                    <h3>Integración Email</h3>
+                    <p>Crea tickets automáticamente desde emails y responde directamente desde el sistema.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">🔒</div>
+                    <h3>Seguridad</h3>
+                    <p>Sistema seguro con autenticación, control de acceso y protección CSRF.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section style="padding: 4rem 2rem; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+        <div class="container">
+            <div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+                <div style="text-align: center;">
+                    <h3 style="font-size: 3rem; margin-bottom: 0.5rem;">156</h3>
+                    <p style="font-size: 1.125rem; opacity: 0.9;">Tickets Gestionados</p>
+                </div>
+                <div style="text-align: center;">
+                    <h3 style="font-size: 3rem; margin-bottom: 0.5rem;">98</h3>
+                    <p style="font-size: 1.125rem; opacity: 0.9;">Tickets Resueltos</p>
+                </div>
+                <div style="text-align: center;">
+                    <h3 style="font-size: 3rem; margin-bottom: 0.5rem;">48</h3>
+                    <p style="font-size: 1.125rem; opacity: 0.9;">Usuarios Activos</p>
+                </div>
+                <div style="text-align: center;">
+                    <h3 style="font-size: 3rem; margin-bottom: 0.5rem;">4.5h</h3>
+                    <p style="font-size: 1.125rem; opacity: 0.9;">Tiempo Promedio</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section style="padding: 4rem 2rem; background-color: white; text-align: center;">
+        <div class="container" style="max-width: 600px;">
+            <h2 style="font-size: 2.5rem; margin-bottom: 1rem;">¿Listo para comenzar?</h2>
+            <p style="color: #6c757d; font-size: 1.125rem; margin-bottom: 2rem;">
+                Accede al sistema y comienza a gestionar tus tickets de soporte de manera profesional.
+            </p>
+            <a href="login.html" class="btn btn-primary btn-lg">
+                Iniciar Sesión Ahora →
+            </a>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer style="background-color: #343a40; color: white; padding: 3rem 0;">
+        <div class="container">
+            <div class="row">
+                <div class="col-4">
+                    <h4 style="margin-bottom: 1rem;">🎫 Sistema de Tickets</h4>
+                    <p style="color: rgba(255,255,255,0.7); line-height: 1.6;">
+                        Plataforma profesional para la gestión de tickets de soporte técnico.
+                    </p>
+                </div>
+                <div class="col-4">
+                    <h4 style="margin-bottom: 1rem;">Enlaces Rápidos</h4>
+                    <ul style="list-style: none; padding: 0;">
+                        <li style="margin-bottom: 0.5rem;"><a href="login.html" style="color: rgba(255,255,255,0.7); text-decoration: none;">Iniciar Sesión</a></li>
+                        <li style="margin-bottom: 0.5rem;"><a href="dashboard.html" style="color: rgba(255,255,255,0.7); text-decoration: none;">Dashboard</a></li>
+                        <li style="margin-bottom: 0.5rem;"><a href="tickets.html" style="color: rgba(255,255,255,0.7); text-decoration: none;">Tickets</a></li>
+                        <li style="margin-bottom: 0.5rem;"><a href="users.html" style="color: rgba(255,255,255,0.7); text-decoration: none;">Usuarios</a></li>
+                    </ul>
+                </div>
+                <div class="col-4">
+                    <h4 style="margin-bottom: 1rem;">Información</h4>
+                    <p style="color: rgba(255,255,255,0.7); line-height: 1.6;">
+                        <strong>Versión:</strong> 1.0<br>
+                        <strong>Base de Datos:</strong> MySQL<br>
+                        <strong>Backend:</strong> PHP<br>
+                        <strong>Frontend:</strong> HTML/CSS/JS
+                    </p>
+                </div>
+            </div>
+            <hr style="border-color: rgba(255,255,255,0.1); margin: 2rem 0;">
+            <div class="text-center">
+                <p style="margin: 0; color: rgba(255,255,255,0.7);">
+                    © 2026 Sistema de Gestión de Tickets. Todos los derechos reservados.
+                </p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>
+<!-- Made with Bob -->

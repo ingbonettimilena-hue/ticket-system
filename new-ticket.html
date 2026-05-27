@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nuevo Ticket - Sistema de Tickets</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+    <!-- Header y Navegación -->
+    <header class="header">
+        <nav class="navbar">
+            <a href="dashboard.html" class="navbar-brand">
+                🎫 Sistema de Tickets
+            </a>
+            
+            <ul class="navbar-menu">
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="tickets.html">Tickets</a></li>
+                <li><a href="new-ticket.html" class="active">Nuevo Ticket</a></li>
+                <li><a href="reports.html">Reportes</a></li>
+                <li><a href="users.html">Usuarios</a></li>
+                
+                <li class="user-menu">
+                    <a href="#" style="display: flex; align-items: center; gap: 0.5rem;">
+                        👤 Admin Usuario
+                        <span style="font-size: 0.7rem;">▼</span>
+                    </a>
+                    <div class="user-dropdown">
+                        <a href="profile.html">Mi Perfil</a>
+                        <a href="settings.html">Configuración</a>
+                        <hr style="margin: 0.5rem 0; border: none; border-top: 1px solid #dee2e6;">
+                        <a href="logout.php">Cerrar Sesión</a>
+                    </div>
+                </li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Contenido Principal -->
+    <main style="padding: 2rem 0;">
+        <div class="container" style="max-width: 900px;">
+            <!-- Título -->
+            <div class="mb-4">
+                <h1 style="font-size: 2rem; margin-bottom: 0.5rem;">➕ Crear Nuevo Ticket</h1>
+                <p style="color: #6c757d;">Complete el formulario para crear un nuevo ticket de soporte</p>
+            </div>
+
+            <!-- Formulario -->
+            <form id="newTicketForm" method="POST" action="tickets/create.php" enctype="multipart/form-data">
+                <div class="card">
+                    <div class="card-header">
+                        <strong>Información del Ticket</strong>
+                    </div>
+                    <div class="card-body">
+                        <!-- Asunto -->
+                        <div class="form-group">
+                            <label class="form-label" for="subject">
+                                Asunto <span style="color: #dc3545;">*</span>
+                            </label>
+                            <input 
+                                type="text" 
+                                class="form-control" 
+                                id="subject" 
+                                name="subject" 
+                                placeholder="Ingrese un asunto descriptivo"
+                                required
+                                maxlength="200"
+                            >
+                            <small style="color: #6c757d;">Máximo 200 caracteres</small>
+                        </div>
+
+                        <!-- Categoría y Prioridad -->
+                        <div class="row">
+                            <div class="col-6">
+                                <div class="form-group">
+                                    <label class="form-label" for="category">
+                                        Categoría <span style="color: #dc3545;">*</span>
+                                    </label>
+                                    <select class="form-control" id="category" name="category_id" required>
+                                        <option value="">Seleccione una categoría</option>
+                                        <option value="1">🔧 Soporte Técnico</option>
+                                        <option value="2">💬 Consulta General</option>
+                                        <option value="3">🔄 Solicitud de Cambio</option>
+                                        <option value="4">💰 Facturación</option>
+                                        <option value="5">📋 Otro</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="col-6">
+                                <div class="form-group">
+                                    <label class="form-label" for="priority">
+                                        Prioridad <span style="color: #dc3545;">*</span>
+                                    </label>
+                                    <select class="form-control" id="priority" name="priority" required>
+                                        <option value="">Seleccione una prioridad</option>
+                                        <option value="baja">🟢 Baja</option>
+                                        <option value="media" selected>🔵 Media</option>
+                                        <option value="alta">🟡 Alta</option>
+                                        <option value="urgente">🔴 Urgente</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Descripción -->
+                        <div class="form-group">
+                            <label class="form-label" for="description">
+                                Descripción <span style="color: #dc3545;">*</span>
+                            </label>
+                            <textarea 
+                                class="form-control" 
+                                id="description" 
+                                name="description" 
+                                rows="8"
+                                placeholder="Describa detalladamente el problema o consulta..."
+                                required
+                            ></textarea>
+                            <small style="color: #6c757d;">
+                                Sea lo más específico posible. Incluya pasos para reproducir el problema si aplica.
+                            </small>
+                        </div>
+
+                        <!-- Cliente (solo visible para admin/supervisor) -->
+                        <div class="form-group" id="clientField">
+                            <label class="form-label" for="client">
+                                Cliente <span style="color: #dc3545;">*</span>
+                            </label>
+                            <select class="form-control" id="client" name="client_id" required>
+                                <option value="">Seleccione un cliente</option>
+                                <option value="1">Juan Pérez (juan@email.com)</option>
+                                <option value="2">María García (maria@email.com)</option>
+                                <option value="3">Carlos López (carlos@email.com)</option>
+                                <option value="4">Ana Martínez (ana@email.com)</option>
+                                <option value="5">Pedro Rodríguez (pedro@email.com)</option>
+                            </select>
+                            <small style="color: #6c757d;">
+                                Seleccione el cliente para quien se crea el ticket
+                            </small>
+                        </div>
+
+                        <!-- Asignar a (solo visible para admin/supervisor) -->
+                        <div class="form-group" id="assignField">
+                            <label class="form-label" for="assigned_to">
+                                Asignar a
+                            </label>
+                            <select class="form-control" id="assigned_to" name="assigned_to">
+                                <option value="">Sin asignar (se asignará automáticamente)</option>
+                                <option value="1">Carlos Técnico</option>
+                                <option value="2">Laura Soporte</option>
+                                <option value="3">Miguel Ayuda</option>
+                            </select>
+                        </div>
+
+                        <!-- Fecha de vencimiento -->
+                        <div class="form-group">
+                            <label class="form-label" for="due_date">
+                                Fecha de vencimiento (opcional)
+                            </label>
+                            <input 
+                                type="datetime-local" 
+                                class="form-control" 
+                                id="due_date" 
+                                name="due_date"
+                            >
+                            <small style="color: #6c757d;">
+                                Establezca una fecha límite para resolver este ticket
+                            </small>
+                        </div>
+
+                        <!-- Archivos adjuntos -->
+                        <div class="form-group">
+                            <label class="form-label" for="attachments">
+                                📎 Archivos adjuntos
+                            </label>
+                            <input 
+                                type="file" 
+                                class="form-control" 
+                                id="attachments" 
+                                name="attachments[]"
+                                multiple
+                                accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png,.gif,.zip,.rar"
+                            >
+                            <small style="color: #6c757d;">
+                                Puede adjuntar múltiples archivos. Tamaño máximo: 5MB por archivo.<br>
+                                Formatos permitidos: PDF, DOC, DOCX, XLS, XLSX, JPG, PNG, GIF, ZIP, RAR
+                            </small>
+                            
+                            <!-- Vista previa de archivos -->
+                            <div id="filePreview" style="margin-top: 1rem; display: none;">
+                                <strong>Archivos seleccionados:</strong>
+                                <ul id="fileList" style="margin-top: 0.5rem; padding-left: 1.5rem;"></ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Opciones adicionales -->
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <strong>Opciones Adicionales</strong>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-group" style="margin-bottom: 1rem;">
+                            <label class="checkbox-wrapper">
+                                <input type="checkbox" name="send_email" id="send_email" checked>
+                                <span>Enviar notificación por email al cliente</span>
+                            </label>
+                        </div>
+
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label class="checkbox-wrapper">
+                                <input type="checkbox" name="notify_assigned" id="notify_assigned" checked>
+                                <span>Notificar al técnico asignado</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Botones de acción -->
+                <div class="card mt-4">
+                    <div class="card-body">
+                        <div class="d-flex gap-2 justify-content-between">
+                            <a href="tickets.html" class="btn btn-secondary">
+                                ← Cancelar
+                            </a>
+                            <div class="d-flex gap-2">
+                                <button type="button" class="btn btn-warning" id="saveDraft">
+                                    💾 Guardar Borrador
+                                </button>
+                                <button type="submit" class="btn btn-primary">
+                                    ✅ Crear Ticket
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Token CSRF -->
+                <input type="hidden" name="csrf_token" value="">
+            </form>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer style="background-color: white; padding: 2rem 0; margin-top: 3rem; border-top: 1px solid #dee2e6;">
+        <div class="container text-center">
+            <p style="color: #6c757d; margin: 0;">© 2026 Sistema de Gestión de Tickets. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Vista previa de archivos
+        document.getElementById('attachments').addEventListener('change', function(e) {
+            const filePreview = document.getElementById('filePreview');
+            const fileList = document.getElementById('fileList');
+            const files = e.target.files;
+
+            if (files.length > 0) {
+                filePreview.style.display = 'block';
+                fileList.innerHTML = '';
+
+                Array.from(files).forEach(file => {
+                    const li = document.createElement('li');
+                    const fileSize = (file.size / 1024).toFixed(2);
+                    li.textContent = `${file.name} (${fileSize} KB)`;
+                    fileList.appendChild(li);
+                });
+            } else {
+                filePreview.style.display = 'none';
+            }
+        });
+
+        // Validación del formulario
+        document.getElementById('newTicketForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const subject = document.getElementById('subject').value.trim();
+            const category = document.getElementById('category').value;
+            const priority = document.getElementById('priority').value;
+            const description = document.getElementById('description').value.trim();
+
+            // Validaciones
+            if (!subject) {
+                alert('Por favor ingrese un asunto');
+                return false;
+            }
+
+            if (!category) {
+                alert('Por favor seleccione una categoría');
+                return false;
+            }
+
+            if (!priority) {
+                alert('Por favor seleccione una prioridad');
+                return false;
+            }
+
+            if (!description) {
+                alert('Por favor ingrese una descripción');
+                return false;
+            }
+
+            if (description.length < 20) {
+                alert('La descripción debe tener al menos 20 caracteres');
+                return false;
+            }
+
+            // Validar tamaño de archivos
+            const files = document.getElementById('attachments').files;
+            const maxSize = 5 * 1024 * 1024; // 5MB
+
+            for (let i = 0; i < files.length; i++) {
+                if (files[i].size > maxSize) {
+                    alert(`El archivo ${files[i].name} excede el tamaño máximo de 5MB`);
+                    return false;
+                }
+            }
+
+            // Si todo está bien, mostrar confirmación
+            if (confirm('¿Está seguro de crear este ticket?')) {
+                alert('Ticket creado exitosamente');
+                // Aquí se enviaría el formulario
+                // this.submit();
+                window.location.href = 'tickets.html';
+            }
+        });
+
+        // Guardar borrador
+        document.getElementById('saveDraft').addEventListener('click', function() {
+            const formData = {
+                subject: document.getElementById('subject').value,
+                category: document.getElementById('category').value,
+                priority: document.getElementById('priority').value,
+                description: document.getElementById('description').value
+            };
+
+            // Guardar en localStorage
+            localStorage.setItem('ticketDraft', JSON.stringify(formData));
+            alert('Borrador guardado correctamente');
+        });
+
+        // Cargar borrador si existe
+        window.addEventListener('DOMContentLoaded', function() {
+            const draft = localStorage.getItem('ticketDraft');
+            if (draft) {
+                const formData = JSON.parse(draft);
+                if (confirm('Se encontró un borrador guardado. ¿Desea cargarlo?')) {
+                    document.getElementById('subject').value = formData.subject || '';
+                    document.getElementById('category').value = formData.category || '';
+                    document.getElementById('priority').value = formData.priority || '';
+                    document.getElementById('description').value = formData.description || '';
+                }
+            }
+        });
+
+        // Contador de caracteres para el asunto
+        document.getElementById('subject').addEventListener('input', function() {
+            const maxLength = 200;
+            const currentLength = this.value.length;
+            const remaining = maxLength - currentLength;
+            
+            // Puedes agregar un contador visual aquí si lo deseas
+            if (remaining < 20) {
+                this.style.borderColor = remaining < 0 ? '#dc3545' : '#ffc107';
+            } else {
+                this.style.borderColor = '#ddd';
+            }
+        });
+    </script>
+</body>
+</html>
+<!-- Made with Bob -->
