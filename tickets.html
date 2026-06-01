@@ -10,16 +10,16 @@
     <!-- Header y Navegación -->
     <header class="header">
         <nav class="navbar">
-            <a href="dashboard.html" class="navbar-brand">
+            <a href="dashboard.php" class="navbar-brand">
                 🎫 Sistema de Tickets
             </a>
             
             <ul class="navbar-menu">
-                <li><a href="dashboard.html">Dashboard</a></li>
-                <li><a href="tickets.html" class="active">Tickets</a></li>
-                <li><a href="new-ticket.html">Nuevo Ticket</a></li>
-                <li><a href="reports.html">Reportes</a></li>
-                <li><a href="users.html">Usuarios</a></li>
+                <li><a href="dashboard.php">Dashboard</a></li>
+                <li><a href="tickets.php" class="active">Tickets</a></li>
+                <li><a href="new-ticket.php">Nuevo Ticket</a></li>
+                <li><a href="reports.php">Reportes</a></li>
+                <li><a href="users.php">Usuarios</a></li>
                 
                 <li class="user-menu">
                     <a href="#" style="display: flex; align-items: center; gap: 0.5rem;">
@@ -27,10 +27,10 @@
                         <span style="font-size: 0.7rem;">▼</span>
                     </a>
                     <div class="user-dropdown">
-                        <a href="profile.html">Mi Perfil</a>
+                        <a href="profile.php">Mi Perfil</a>
                         <a href="settings.html">Configuración</a>
                         <hr style="margin: 0.5rem 0; border: none; border-top: 1px solid #dee2e6;">
-                        <a href="logout.php">Cerrar Sesión</a>
+                        <a href="auth/logout.php">Cerrar Sesión</a>
                     </div>
                 </li>
             </ul>
@@ -46,7 +46,7 @@
                     <h1 style="font-size: 2rem; margin-bottom: 0.5rem;">Tickets</h1>
                     <p style="color: #6c757d;">Gestión de todos los tickets del sistema</p>
                 </div>
-                <a href="new-ticket.html" class="btn btn-primary">
+                <a href="new-ticket.php" class="btn btn-primary">
                     ➕ Nuevo Ticket
                 </a>
             </div>
@@ -196,7 +196,7 @@
                             <tbody>
                                 <tr>
                                     <td><input type="checkbox" class="ticket-checkbox"></td>
-                                    <td><strong><a href="ticket-detail.html" style="color: #007bff; text-decoration: none;">#TKT-20260525-0001</a></strong></td>
+                                    <td><strong><a href="ticket-detail.php" style="color: #007bff; text-decoration: none;">#TKT-20260525-0001</a></strong></td>
                                     <td>Error en el sistema de pagos</td>
                                     <td>Juan Pérez</td>
                                     <td><span class="badge badge-danger">Soporte Técnico</span></td>
@@ -206,7 +206,7 @@
                                     <td>25/05/2026 10:30</td>
                                     <td>
                                         <div class="d-flex gap-1">
-                                            <a href="ticket-detail.html" class="btn btn-sm btn-primary" title="Ver">👁️</a>
+                                            <a href="ticket-detail.php" class="btn btn-sm btn-primary" title="Ver">👁️</a>
                                             <button class="btn btn-sm btn-success" title="Editar">✏️</button>
                                         </div>
                                     </td>
@@ -214,7 +214,7 @@
                                 
                                 <tr>
                                     <td><input type="checkbox" class="ticket-checkbox"></td>
-                                    <td><strong><a href="ticket-detail.html" style="color: #007bff; text-decoration: none;">#TKT-20260525-0002</a></strong></td>
+                                    <td><strong><a href="ticket-detail.php" style="color: #007bff; text-decoration: none;">#TKT-20260525-0002</a></strong></td>
                                     <td>Consulta sobre facturación</td>
                                     <td>María García</td>
                                     <td><span class="badge badge-success">Facturación</span></td>
@@ -224,7 +224,7 @@
                                     <td>25/05/2026 09:15</td>
                                     <td>
                                         <div class="d-flex gap-1">
-                                            <a href="ticket-detail.html" class="btn btn-sm btn-primary" title="Ver">👁️</a>
+                                            <a href="ticket-detail.php" class="btn btn-sm btn-primary" title="Ver">👁️</a>
                                             <button class="btn btn-sm btn-success" title="Editar">✏️</button>
                                         </div>
                                     </td>
@@ -232,7 +232,7 @@
                                 
                                 <tr>
                                     <td><input type="checkbox" class="ticket-checkbox"></td>
-                                    <td><strong><a href="ticket-detail.html" style="color: #007bff; text-decoration: none;">#TKT-20260524-0015</a></strong></td>
+                                    <td><strong><a href="ticket-detail.php" style="color: #007bff; text-decoration: none;">#TKT-20260524-0015</a></strong></td>
                                     <td>Solicitud de cambio de plan</td>
                                     <td>Carlos López</td>
                                     <td><span class="badge badge-warning">Solicitud de Cambio</span></td>
@@ -242,7 +242,7 @@
                                     <td>24/05/2026 16:45</td>
                                     <td>
                                         <div class="d-flex gap-1">
-                                            <a href="ticket-detail.html" class="btn btn-sm btn-primary" title="Ver">👁️</a>
+                                            <a href="ticket-detail.php" class="btn btn-sm btn-primary" title="Ver">👁️</a>
                                             <button class="btn btn-sm btn-success" title="Editar">✏️</button>
                                         </div>
                                     </td>
@@ -250,7 +250,7 @@
                                 
                                 <tr>
                                     <td><input type="checkbox" class="ticket-checkbox"></td>
-                                    <td><strong><a href="ticket-detail.html" style="color: #007bff; text-decoration: none;">#TKT-20260524-0014</a></strong></td>
+                                    <td><strong><a href="ticket-detail.php" style="color: #007bff; text-decoration: none;">#TKT-20260524-0014</a></strong></td>
                                     <td>Problema con acceso al portal</td>
                                     <td>Ana Martínez</td>
                                     <td><span class="badge badge-danger">Soporte Técnico</span></td>
@@ -260,7 +260,7 @@
                                     <td>24/05/2026 14:20</td>
                                     <td>
                                         <div class="d-flex gap-1">
-                                            <a href="ticket-detail.html" class="btn btn-sm btn-primary" title="Ver">👁️</a>
+                                            <a href="ticket-detail.php" class="btn btn-sm btn-primary" title="Ver">👁️</a>
                                             <button class="btn btn-sm btn-success" title="Editar">✏️</button>
                                         </div>
                                     </td>
@@ -268,7 +268,7 @@
                                 
                                 <tr>
                                     <td><input type="checkbox" class="ticket-checkbox"></td>
-                                    <td><strong><a href="ticket-detail.html" style="color: #007bff; text-decoration: none;">#TKT-20260524-0013</a></strong></td>
+                                    <td><strong><a href="ticket-detail.php" style="color: #007bff; text-decoration: none;">#TKT-20260524-0013</a></strong></td>
                                     <td>Actualización de datos personales</td>
                                     <td>Pedro Rodríguez</td>
                                     <td><span class="badge badge-info">Consulta General</span></td>
@@ -278,7 +278,7 @@
                                     <td>24/05/2026 11:00</td>
                                     <td>
                                         <div class="d-flex gap-1">
-                                            <a href="ticket-detail.html" class="btn btn-sm btn-primary" title="Ver">👁️</a>
+                                            <a href="ticket-detail.php" class="btn btn-sm btn-primary" title="Ver">👁️</a>
                                             <button class="btn btn-sm btn-success" title="Editar">✏️</button>
                                         </div>
                                     </td>

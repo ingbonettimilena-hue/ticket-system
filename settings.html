@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Configuración - Sistema de Tickets</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+    <!-- Header y Navegación -->
+    <header class="header">
+        <nav class="navbar">
+            <a href="dashboard.php" class="navbar-brand">
+                🎫 Sistema de Tickets
+            </a>
+            
+            <ul class="navbar-menu">
+                <li><a href="dashboard.php">Dashboard</a></li>
+                <li><a href="tickets.php">Tickets</a></li>
+                <li><a href="new-ticket.php">Nuevo Ticket</a></li>
+                <li><a href="reports.php">Reportes</a></li>
+                <li><a href="users.php">Usuarios</a></li>
+                
+                <li class="user-menu">
+                    <a href="#" style="display: flex; align-items: center; gap: 0.5rem;">
+                        👤 Admin Usuario
+                        <span style="font-size: 0.7rem;">▼</span>
+                    </a>
+                    <div class="user-dropdown">
+                        <a href="profile.php">Mi Perfil</a>
+                        <a href="settings.html">Configuración</a>
+                        <hr style="margin: 0.5rem 0; border: none; border-top: 1px solid #dee2e6;">
+                        <a href="auth/logout.php">Cerrar Sesión</a>
+                    </div>
+                </li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Contenido Principal -->
+    <main style="padding: 2rem 0;">
+        <div class="container">
+            <!-- Título de la página -->
+            <div style="margin-bottom: 2rem;">
+                <h1 style="font-size: 2rem; margin-bottom: 0.5rem;">⚙️ Configuración del Sistema</h1>
+                <p style="color: #6c757d;">Administra la configuración general y cuentas de correo</p>
+            </div>
+
+            <!-- Tabs de Configuración -->
+            <div class="tabs">
+                <div class="tab-buttons" style="display: flex; gap: 1rem; margin-bottom: 2rem; border-bottom: 2px solid #dee2e6;">
+                    <button class="tab-btn active" onclick="showTab('general')" style="padding: 1rem 2rem; background: none; border: none; border-bottom: 3px solid var(--primary-color); color: var(--primary-color); font-weight: 600; cursor: pointer;">
+                        General
+                    </button>
+                    <button class="tab-btn" onclick="showTab('email')" style="padding: 1rem 2rem; background: none; border: none; border-bottom: 3px solid transparent; color: #6c757d; font-weight: 600; cursor: pointer;">
+                        Cuentas de Email
+                    </button>
+                    <button class="tab-btn" onclick="showTab('tickets')" style="padding: 1rem 2rem; background: none; border: none; border-bottom: 3px solid transparent; color: #6c757d; font-weight: 600; cursor: pointer;">
+                        Tickets
+                    </button>
+                    <button class="tab-btn" onclick="showTab('notifications')" style="padding: 1rem 2rem; background: none; border: none; border-bottom: 3px solid transparent; color: #6c757d; font-weight: 600; cursor: pointer;">
+                        Notificaciones
+                    </button>
+                </div>
+
+                <!-- Tab: Configuración General -->
+                <div id="tab-general" class="tab-content">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Configuración General</h3>
+                        </div>
+                        <div class="card-body">
+                            <form id="generalSettingsForm">
+                                <div class="form-group">
+                                    <label for="system_name">Nombre del Sistema</label>
+                                    <input type="text" id="system_name" name="system_name" class="form-control" value="Sistema de Tickets" required>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="timezone">Zona Horaria</label>
+                                    <select id="timezone" name="timezone" class="form-control">
+                                        <option value="America/Buenos_Aires" selected>América/Buenos Aires (GMT-3)</option>
+                                        <option value="America/Mexico_City">América/Ciudad de México (GMT-6)</option>
+                                        <option value="America/New_York">América/Nueva York (GMT-5)</option>
+                                        <option value="Europe/Madrid">Europa/Madrid (GMT+1)</option>
+                                    </select>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-6">
+                                        <div class="form-group">
+                                            <label for="date_format">Formato de Fecha</label>
+                                            <select id="date_format" name="date_format" class="form-control">
+                                                <option value="d/m/Y" selected>DD/MM/YYYY</option>
+                                                <option value="m/d/Y">MM/DD/YYYY</option>
+                                                <option value="Y-m-d">YYYY-MM-DD</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="form-group">
+                                            <label for="time_format">Formato de Hora</label>
+                                            <select id="time_format" name="time_format" class="form-control">
+                                                <option value="H:i" selected>24 horas (HH:MM)</option>
+                                                <option value="h:i A">12 horas (hh:mm AM/PM)</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="session_timeout">Tiempo de Sesión (segundos)</label>
+                                    <input type="number" id="session_timeout" name="session_timeout" class="form-control" value="3600" min="300" max="86400">
+                                    <small class="form-text">Tiempo antes de cerrar sesión por inactividad (mínimo 5 minutos)</small>
+                                </div>
+
+                                <button type="submit" class="btn btn-primary">💾 Guardar Cambios</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab: Cuentas de Email -->
+                <div id="tab-email" class="tab-content" style="display: none;">
+                    <div class="card">
+                        <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+                            <h3>Cuentas de Correo Electrónico</h3>
+                            <button class="btn btn-primary" onclick="showAddEmailModal()">➕ Agregar Cuenta</button>
+                        </div>
+                        <div class="card-body">
+                            <p style="color: #6c757d; margin-bottom: 1.5rem;">
+                                📧 Configura las cuentas de correo para recibir y enviar tickets automáticamente.
+                            </p>
+
+                            <!-- Lista de Cuentas de Email -->
+                            <div id="emailAccountsList">
+                                <div class="alert alert-info">
+                                    <strong>ℹ️ Cargando cuentas...</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab: Configuración de Tickets -->
+                <div id="tab-tickets" class="tab-content" style="display: none;">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Configuración de Tickets</h3>
+                        </div>
+                        <div class="card-body">
+                            <form id="ticketSettingsForm">
+                                <div class="form-group">
+                                    <label for="ticket_prefix">Prefijo de Tickets</label>
+                                    <input type="text" id="ticket_prefix" name="ticket_prefix" class="form-control" value="TKT" maxlength="10" required>
+                                    <small class="form-text">Ejemplo: TKT-20260530-0001</small>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="tickets_per_page">Tickets por Página</label>
+                                    <input type="number" id="tickets_per_page" name="tickets_per_page" class="form-control" value="20" min="5" max="100">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="auto_close_resolved_days">Auto-cerrar Tickets Resueltos (días)</label>
+                                    <input type="number" id="auto_close_resolved_days" name="auto_close_resolved_days" class="form-control" value="7" min="1" max="90">
+                                    <small class="form-text">Los tickets resueltos se cerrarán automáticamente después de este período</small>
+                                </div>
+
+                                <div class="form-group">
+                                    <label>
+                                        <input type="checkbox" id="auto_assign_tickets" name="auto_assign_tickets" checked>
+                                        Asignar tickets automáticamente
+                                    </label>
+                                    <small class="form-text" style="display: block; margin-left: 1.5rem;">
+                                        Los nuevos tickets se asignarán automáticamente según la configuración de la cuenta de email
+                                    </small>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="max_file_size">Tamaño Máximo de Archivo (MB)</label>
+                                    <input type="number" id="max_file_size" name="max_file_size" class="form-control" value="5" min="1" max="50">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="allowed_extensions">Extensiones de Archivo Permitidas</label>
+                                    <input type="text" id="allowed_extensions" name="allowed_extensions" class="form-control" value="pdf,doc,docx,xls,xlsx,jpg,jpeg,png,gif,zip,rar">
+                                    <small class="form-text">Separadas por comas</small>
+                                </div>
+
+                                <button type="submit" class="btn btn-primary">💾 Guardar Cambios</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab: Notificaciones -->
+                <div id="tab-notifications" class="tab-content" style="display: none;">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Configuración de Notificaciones</h3>
+                        </div>
+                        <div class="card-body">
+                            <form id="notificationSettingsForm">
+                                <div class="form-group">
+                                    <label>
+                                        <input type="checkbox" id="email_notifications" name="email_notifications" checked>
+                                        Enviar notificaciones por email
+                                    </label>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="email_check_interval">Intervalo de Verificación de Emails (segundos)</label>
+                                    <input type="number" id="email_check_interval" name="email_check_interval" class="form-control" value="300" min="60" max="3600">
+                                    <small class="form-text">Frecuencia con la que se verifican nuevos emails (mínimo 1 minuto)</small>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="reply_separator">Separador de Respuestas en Email</label>
+                                    <input type="text" id="reply_separator" name="reply_separator" class="form-control" value="--- Responder arriba de esta línea ---">
+                                    <small class="form-text">Texto que separa la respuesta del historial en los emails</small>
+                                </div>
+
+                                <h4 style="margin-top: 2rem; margin-bottom: 1rem;">Notificar cuando:</h4>
+                                
+                                <div class="form-group">
+                                    <label>
+                                        <input type="checkbox" id="notify_new_ticket" checked>
+                                        Se crea un nuevo ticket
+                                    </label>
+                                </div>
+
+                                <div class="form-group">
+                                    <label>
+                                        <input type="checkbox" id="notify_assigned" checked>
+                                        Se asigna un ticket
+                                    </label>
+                                </div>
+
+                                <div class="form-group">
+                                    <label>
+                                        <input type="checkbox" id="notify_comment" checked>
+                                        Se agrega un comentario
+                                    </label>
+                                </div>
+
+                                <div class="form-group">
+                                    <label>
+                                        <input type="checkbox" id="notify_status" checked>
+                                        Cambia el estado del ticket
+                                    </label>
+                                </div>
+
+                                <button type="submit" class="btn btn-primary">💾 Guardar Cambios</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    <!-- Modal para Agregar/Editar Cuenta de Email -->
+    <div id="emailAccountModal" class="modal">
+        <div class="modal-content" style="max-width: 800px;">
+            <div class="modal-header">
+                <h3 id="emailModalTitle">Agregar Cuenta de Email</h3>
+                <button class="close-modal" onclick="closeEmailModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="emailAccountForm">
+                    <input type="hidden" id="email_account_id">
+                    
+                    <h4 style="margin-bottom: 1rem;">Información General</h4>
+                    
+                    <div class="form-group">
+                        <label for="email_name">Nombre de la Cuenta *</label>
+                        <input type="text" class="form-control" id="email_name" required>
+                        <small class="form-text">Nombre descriptivo para identificar esta cuenta</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email_address">Dirección de Email *</label>
+                        <input type="email" class="form-control" id="email_address" required>
+                    </div>
+
+                    <hr style="margin: 2rem 0;">
+                    <h4 style="margin-bottom: 1rem;">Configuración IMAP (Recepción)</h4>
+
+                    <div class="row">
+                        <div class="col-8">
+                            <div class="form-group">
+                                <label for="imap_host">Servidor IMAP *</label>
+                                <input type="text" class="form-control" id="imap_host" placeholder="imap.gmail.com" required>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="form-group">
+                                <label for="imap_port">Puerto *</label>
+                                <input type="number" class="form-control" id="imap_port" value="993" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="imap_encryption">Encriptación *</label>
+                        <select class="form-control" id="imap_encryption" required>
+                            <option value="ssl" selected>SSL</option>
+                            <option value="tls">TLS</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="imap_username">Usuario IMAP *</label>
+                        <input type="text" class="form-control" id="imap_username" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="imap_password">Contraseña IMAP *</label>
+                        <input type="password" class="form-control" id="imap_password" required>
+                    </div>
+
+                    <hr style="margin: 2rem 0;">
+                    <h4 style="margin-bottom: 1rem;">Configuración SMTP (Envío)</h4>
+
+                    <div class="row">
+                        <div class="col-8">
+                            <div class="form-group">
+                                <label for="smtp_host">Servidor SMTP *</label>
+                                <input type="text" class="form-control" id="smtp_host" placeholder="smtp.gmail.com" required>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="form-group">
+                                <label for="smtp_port">Puerto *</label>
+                                <input type="number" class="form-control" id="smtp_port" value="587" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="smtp_encryption">Encriptación *</label>
+                        <select class="form-control" id="smtp_encryption" required>
+                            <option value="tls" selected>TLS</option>
+                            <option value="ssl">SSL</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="smtp_username">Usuario SMTP *</label>
+                        <input type="text" class="form-control" id="smtp_username" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="smtp_password">Contraseña SMTP *</label>
+                        <input type="password" class="form-control" id="smtp_password" required>
+                    </div>
+
+                    <hr style="margin: 2rem 0;">
+                    <h4 style="margin-bottom: 1rem;">Configuración de Tickets</h4>
+
+                    <div class="form-group">
+                        <label for="default_category">Categoría por Defecto</label>
+                        <select class="form-control" id="default_category">
+                            <option value="">Sin categoría específica</option>
+                            <option value="1">Soporte Técnico</option>
+                            <option value="2" selected>Consulta General</option>
+                            <option value="3">Solicitud de Cambio</option>
+                            <option value="4">Facturación</option>
+                            <option value="5">Otro</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="auto_assign_to">Asignar Automáticamente a</label>
+                        <select class="form-control" id="auto_assign_to">
+                            <option value="">Sin asignación automática</option>
+                            <!-- Se llenará dinámicamente con usuarios técnicos -->
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="is_active" checked>
+                            Cuenta activa
+                        </label>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeEmailModal()">Cancelar</button>
+                <button class="btn btn-primary" onclick="saveEmailAccount()">Guardar Cuenta</button>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        // Función para cambiar entre tabs
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.style.display = 'none';
+            });
+            
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.style.borderBottomColor = 'transparent';
+                btn.style.color = '#6c757d';
+                btn.classList.remove('active');
+            });
+            
+            document.getElementById('tab-' + tabName).style.display = 'block';
+            
+            event.target.style.borderBottomColor = 'var(--primary-color)';
+            event.target.style.color = 'var(--primary-color)';
+            event.target.classList.add('active');
+            
+            // Cargar cuentas de email si se selecciona ese tab
+            if (tabName === 'email') {
+                loadEmailAccounts();
+            }
+        }
+
+        // Cargar cuentas de email
+        async function loadEmailAccounts() {
+            try {
+                const response = await fetch('api/email-accounts.php');
+                const data = await response.json();
+                
+                const container = document.getElementById('emailAccountsList');
+                
+                if (data.success && data.data.length > 0) {
+                    container.innerHTML = data.data.map(account => `
+                        <div class="card" style="margin-bottom: 1rem;">
+                            <div class="card-body">
+                                <div style="display: flex; justify-content: space-between; align-items: start;">
+                                    <div style="flex: 1;">
+                                        <h4 style="margin-bottom: 0.5rem;">
+                                            ${account.name}
+                                            ${account.active == 1 ? '<span class="badge badge-success">Activa</span>' : '<span class="badge badge-secondary">Inactiva</span>'}
+                                        </h4>
+                                        <p style="color: #6c757d; margin-bottom: 0.5rem;">📧 ${account.email}</p>
+                                        <p style="color: #6c757d; margin-bottom: 0.5rem; font-size: 0.875rem;">
+                                            <strong>IMAP:</strong> ${account.imap_host}:${account.imap_port} (${account.imap_encryption ? account.imap_encryption.toUpperCase() : 'N/A'}) |
+                                            <strong>SMTP:</strong> ${account.smtp_host}:${account.smtp_port} (${account.smtp_encryption ? account.smtp_encryption.toUpperCase() : 'N/A'})
+                                        </p>
+                                        <p style="color: #6c757d; margin-bottom: 0.5rem; font-size: 0.875rem;">
+                                            <strong>Categoría:</strong> ${account.category_name || 'Sin categoría'} |
+                                            <strong>Asignar a:</strong> ${account.assigned_to_name || 'Sin asignar'}
+                                        </p>
+                                        <p style="color: #6c757d; margin: 0; font-size: 0.875rem;">
+                                            <strong>Última verificación:</strong> ${account.last_check || 'Nunca'}
+                                        </p>
+                                    </div>
+                                    <div style="display: flex; gap: 0.5rem;">
+                                        <button class="btn btn-sm btn-info" onclick="testConnection(${account.id})" title="Probar Conexión">🔌</button>
+                                        <button class="btn btn-sm btn-warning" onclick="checkNow(${account.id})" title="Verificar Ahora">🔄</button>
+                                        <button class="btn btn-sm btn-success" onclick="editEmailAccount(${account.id})" title="Editar">✏️</button>
+                                        <button class="btn btn-sm btn-danger" onclick="deleteEmailAccount(${account.id})" title="Eliminar">🗑️</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    container.innerHTML = `
+                        <div class="alert alert-info">
+                            <strong>ℹ️ No hay cuentas configuradas</strong><br>
+                            Agrega una cuenta de correo para comenzar a recibir tickets automáticamente desde emails.
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('Error loading email accounts:', error);
+                document.getElementById('emailAccountsList').innerHTML = `
+                    <div class="alert alert-danger">
+                        <strong>❌ Error al cargar cuentas</strong><br>
+                        ${error.message}
+                    </div>
+                `;
+            }
+        }
+
+        // Mostrar modal para agregar cuenta
+        function showAddEmailModal() {
+            document.getElementById('emailModalTitle').textContent = 'Agregar Cuenta de Email';
+            document.getElementById('emailAccountForm').reset();
+            document.getElementById('email_account_id').value = '';
+            document.getElementById('emailAccountModal').classList.add('active');
+            loadTechnicians();
+        }
+
+        // Cerrar modal
+        function closeEmailModal() {
+            document.getElementById('emailAccountModal').classList.remove('active');
+        }
+
+        // Cargar técnicos para asignación
+        async function loadTechnicians() {
+            try {
+                const response = await fetch('api/users.php?action=technicians');
+                const data = await response.json();
+                
+                const select = document.getElementById('auto_assign_to');
+                select.innerHTML = '<option value="">Sin asignación automática</option>';
+                
+                if (data.success && data.data) {
+                    data.data.forEach(user => {
+                        select.innerHTML += `<option value="${user.id}">${user.full_name}</option>`;
+                    });
+                }
+            } catch (error) {
+                console.error('Error loading technicians:', error);
+            }
+        }
+
+        // Guardar cuenta de email
+        async function saveEmailAccount() {
+            const form = document.getElementById('emailAccountForm');
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+
+            const accountId = document.getElementById('email_account_id').value;
+            const data = {
+                name: document.getElementById('email_name').value,
+                email: document.getElementById('email_address').value,
+                imap_host: document.getElementById('imap_host').value,
+                imap_port: parseInt(document.getElementById('imap_port').value),
+                imap_encryption: document.getElementById('imap_encryption').value,
+                imap_username: document.getElementById('imap_username').value,
+                imap_password: document.getElementById('imap_password').value,
+                smtp_host: document.getElementById('smtp_host').value,
+                smtp_port: parseInt(document.getElementById('smtp_port').value),
+                smtp_encryption: document.getElementById('smtp_encryption').value,
+                smtp_username: document.getElementById('smtp_username').value,
+                smtp_password: document.getElementById('smtp_password').value,
+                default_category_id: document.getElementById('default_category').value || null,
+                auto_assign_to: document.getElementById('auto_assign_to').value || null,
+                is_active: document.getElementById('is_active').checked
+            };
+
+            try {
+                let response;
+                if (accountId) {
+                    data.id = parseInt(accountId);
+                    response = await fetch('api/email-accounts.php', {
+                        method: 'PUT',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify(data)
+                    });
+                } else {
+                    response = await fetch('api/email-accounts.php', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify(data)
+                    });
+                }
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    alert('✅ ' + result.message);
+                    closeEmailModal();
+                    loadEmailAccounts();
+                } else {
+                    alert('❌ ' + result.message);
+                }
+            } catch (error) {
+                alert('❌ Error: ' + error.message);
+            }
+        }
+
+        // Editar cuenta
+        async function editEmailAccount(id) {
+            try {
+                const response = await fetch(`api/email-accounts.php?id=${id}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    const account = data.data;
+                    document.getElementById('emailModalTitle').textContent = 'Editar Cuenta de Email';
+                    document.getElementById('email_account_id').value = account.id;
+                    document.getElementById('email_name').value = account.name;
+                    document.getElementById('email_address').value = account.email;
+                    document.getElementById('imap_host').value = account.imap_host;
+                    document.getElementById('imap_port').value = account.imap_port;
+                    document.getElementById('imap_encryption').value = account.imap_encryption;
+                    document.getElementById('imap_username').value = account.imap_username;
+                    document.getElementById('smtp_host').value = account.smtp_host;
+                    document.getElementById('smtp_port').value = account.smtp_port;
+                    document.getElementById('smtp_encryption').value = account.smtp_encryption;
+                    document.getElementById('smtp_username').value = account.smtp_username;
+                    document.getElementById('default_category').value = account.default_category_id || '';
+                    document.getElementById('auto_assign_to').value = account.auto_assign_to || '';
+                    document.getElementById('is_active').checked = account.active == 1;
+                    
+                    // No cargar contraseñas por seguridad
+                    document.getElementById('imap_password').value = '';
+                    document.getElementById('smtp_password').value = '';
+                    document.getElementById('imap_password').required = false;
+                    document.getElementById('smtp_password').required = false;
+                    
+                    document.getElementById('emailAccountModal').classList.add('active');
+                    loadTechnicians();
+                }
+            } catch (error) {
+                alert('❌ Error: ' + error.message);
+            }
+        }
+
+        // Eliminar cuenta
+        async function deleteEmailAccount(id) {
+            if (!confirm('¿Estás seguro de eliminar esta cuenta de email?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`api/email-accounts.php?id=${id}`, {
+                    method: 'DELETE'
+                });
+                const result = await response.json();
+                
+                if (result.success) {
+                    alert('✅ ' + result.message);
+                    loadEmailAccounts();
+                } else {
+                    alert('❌ ' + result.message);
+                }
+            } catch (error) {
+                alert('❌ Error: ' + error.message);
+            }
+        }
+
+        // Probar conexión
+        async function testConnection(id) {
+            try {
+                alert('🔌 Probando conexiones IMAP y SMTP...');
+                
+                const imapResponse = await fetch(`api/email-accounts.php?action=test_imap&id=${id}`);
+                const imapResult = await imapResponse.json();
+                
+                const smtpResponse = await fetch(`api/email-accounts.php?action=test_smtp&id=${id}`);
+                const smtpResult = await smtpResponse.json();
+                
+                let message = '📊 Resultados de Prueba:\n\n';
+                message += `IMAP: ${imapResult.success ? '✅ ' + imapResult.message : '❌ ' + imapResult.message}\n`;
+                message += `SMTP: ${smtpResult.success ? '✅ ' + smtpResult.message : '❌ ' + smtpResult.message}`;
+                
+                alert(message);
+            } catch (error) {
+                alert('❌ Error: ' + error.message);
+            }
+        }
+
+        // Verificar ahora
+        async function checkNow(id) {
+            try {
+                alert('🔄 Verificando emails...');
+                
+                const response = await fetch(`api/email-accounts.php?action=check_now&id=${id}`);
+                const result = await response.json();
+                
+                if (result.success) {
+                    alert('✅ ' + result.message + '\nEmails procesados: ' + result.emails_processed);
+                    loadEmailAccounts();
+                } else {
+                    alert('❌ ' + result.message);
+                }
+            } catch (error) {
+                alert('❌ Error: ' + error.message);
+            }
+        }
+
+        // Cerrar modal al hacer clic fuera
+        window.addEventListener('click', function(e) {
+            const modal = document.getElementById('emailAccountModal');
+            if (e.target === modal) {
+                closeEmailModal();
+            }
+        });
+
+        // Cargar configuraciones al iniciar
+        loadGeneralSettings();
+        loadTicketSettings();
+        loadNotificationSettings();
+
+        // Manejar envío de formularios
+        document.getElementById('generalSettingsForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            await saveGeneralSettings();
+        });
+
+        document.getElementById('ticketSettingsForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            await saveTicketSettings();
+        });
+
+        document.getElementById('notificationSettingsForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            await saveNotificationSettings();
+        });
+
+        // Cargar configuración general
+        async function loadGeneralSettings() {
+            try {
+                const response = await fetch('api/system-settings.php?category=general');
+                const data = await response.json();
+                
+                if (data.success && data.data) {
+                    document.getElementById('system_name').value = data.data.system_name?.value || 'Sistema de Tickets';
+                    document.getElementById('timezone').value = data.data.timezone?.value || 'America/Buenos_Aires';
+                    document.getElementById('date_format').value = data.data.date_format?.value || 'd/m/Y';
+                    document.getElementById('time_format').value = data.data.time_format?.value || 'H:i';
+                    document.getElementById('session_timeout').value = data.data.session_timeout?.value || 3600;
+                }
+            } catch (error) {
+                console.error('Error loading general settings:', error);
+            }
+        }
+
+        // Guardar configuración general
+        async function saveGeneralSettings() {
+            const settings = [
+                { key: 'system_name', value: document.getElementById('system_name').value, type: 'string', category: 'general' },
+                { key: 'timezone', value: document.getElementById('timezone').value, type: 'string', category: 'general' },
+                { key: 'date_format', value: document.getElementById('date_format').value, type: 'string', category: 'general' },
+                { key: 'time_format', value: document.getElementById('time_format').value, type: 'string', category: 'general' },
+                { key: 'session_timeout', value: parseInt(document.getElementById('session_timeout').value), type: 'number', category: 'general' }
+            ];
+
+            try {
+                const response = await fetch('api/system-settings.php', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ settings })
+                });
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    alert('✅ Configuración general guardada correctamente');
+                } else {
+                    alert('❌ ' + result.message);
+                }
+            } catch (error) {
+                alert('❌ Error: ' + error.message);
+            }
+        }
+
+        // Cargar configuración de tickets
+        async function loadTicketSettings() {
+            try {
+                const response = await fetch('api/system-settings.php?category=tickets');
+                const data = await response.json();
+                
+                if (data.success && data.data) {
+                    document.getElementById('tickets_per_page').value = data.data.tickets_per_page?.value || 20;
+                    document.getElementById('auto_assign_tickets').checked = data.data.auto_assign_tickets?.value || false;
+                }
+            } catch (error) {
+                console.error('Error loading ticket settings:', error);
+            }
+        }
+
+        // Guardar configuración de tickets
+        async function saveTicketSettings() {
+            const settings = [
+                { key: 'ticket_prefix', value: document.getElementById('ticket_prefix').value, type: 'string', category: 'tickets' },
+                { key: 'tickets_per_page', value: parseInt(document.getElementById('tickets_per_page').value), type: 'number', category: 'tickets' },
+                { key: 'auto_close_resolved_days', value: parseInt(document.getElementById('auto_close_resolved_days').value), type: 'number', category: 'tickets' },
+                { key: 'auto_assign_tickets', value: document.getElementById('auto_assign_tickets').checked, type: 'boolean', category: 'tickets' },
+                { key: 'max_file_size', value: parseInt(document.getElementById('max_file_size').value), type: 'number', category: 'tickets' },
+                { key: 'allowed_extensions', value: document.getElementById('allowed_extensions').value, type: 'string', category: 'tickets' }
+            ];
+
+            try {
+                const response = await fetch('api/system-settings.php', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ settings })
+                });
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    alert('✅ Configuración de tickets guardada correctamente');
+                } else {
+                    alert('❌ ' + result.message);
+                }
+            } catch (error) {
+                alert('❌ Error: ' + error.message);
+            }
+        }
+
+        // Cargar configuración de notificaciones
+        async function loadNotificationSettings() {
+            try {
+                const response = await fetch('api/system-settings.php?category=notifications');
+                const data = await response.json();
+                
+                if (data.success && data.data) {
+                    document.getElementById('email_notifications').checked = data.data.email_notifications?.value || true;
+                    document.getElementById('notify_new_ticket').checked = data.data.notify_new_ticket?.value || true;
+                    document.getElementById('notify_assigned').checked = data.data.notify_ticket_assigned?.value || true;
+                    document.getElementById('notify_comment').checked = data.data.notify_ticket_comment?.value || true;
+                    document.getElementById('notify_status').checked = data.data.notify_ticket_status_change?.value || true;
+                }
+            } catch (error) {
+                console.error('Error loading notification settings:', error);
+            }
+        }
+
+        // Guardar configuración de notificaciones
+        async function saveNotificationSettings() {
+            const settings = [
+                { key: 'email_notifications', value: document.getElementById('email_notifications').checked, type: 'boolean', category: 'notifications' },
+                { key: 'email_check_interval', value: parseInt(document.getElementById('email_check_interval').value), type: 'number', category: 'notifications' },
+                { key: 'reply_separator', value: document.getElementById('reply_separator').value, type: 'string', category: 'notifications' },
+                { key: 'notify_new_ticket', value: document.getElementById('notify_new_ticket').checked, type: 'boolean', category: 'notifications' },
+                { key: 'notify_ticket_assigned', value: document.getElementById('notify_assigned').checked, type: 'boolean', category: 'notifications' },
+                { key: 'notify_ticket_comment', value: document.getElementById('notify_comment').checked, type: 'boolean', category: 'notifications' },
+                { key: 'notify_ticket_status_change', value: document.getElementById('notify_status').checked, type: 'boolean', category: 'notifications' }
+            ];
+
+            try {
+                const response = await fetch('api/system-settings.php', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ settings })
+                });
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    alert('✅ Configuración de notificaciones guardada correctamente');
+                } else {
+                    alert('❌ ' + result.message);
+                }
+            } catch (error) {
+                alert('❌ Error: ' + error.message);
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+{"version":3,"file":"database.js","sourceRoot":"","sources":["../../src/config/database.ts"],"names":[],"mappings":";;;;;AAAA,gDAAkC;AAClC,8DAAwC;AAExC,MAAM,WAAW,GAAG,OAAO,CAAC,GAAG,CAAC,QAAQ,IAAI,aAAa,CAAC;AAC1D,MAAM,MAAM,GAAG,kBAAU,CAAC,WAAW,CAAC,CAAC;AAEvC,MAAM,EAAE,GAAS,IAAA,cAAI,EAAC,MAAM,CAAC,CAAC;AAE9B,kBAAe,EAAE,CAAC;AAElB,gBAAgB"}

@@ -183,8 +183,8 @@ function handlePost($ticket) {
                 'subject' => sanitizeInput($_POST['subject'] ?? ''),
                 'description' => sanitizeInput($_POST['description'] ?? ''),
                 'priority' => $_POST['priority'] ?? 'media',
-                'category_id' => $_POST['category_id'] ?? null,
-                'due_date' => $_POST['due_date'] ?? null
+                'category_id' => !empty($_POST['category_id']) ? $_POST['category_id'] : null,
+                'due_date' => !empty($_POST['due_date']) ? $_POST['due_date'] : null
             ];
             
             // Determinar cliente según rol
@@ -200,9 +200,37 @@ function handlePost($ticket) {
                 $data['assigned_to'] = $_POST['assigned_to'] ?? null;
             }
             
-            // Validar datos
-            if (empty($data['subject']) || empty($data['description']) || empty($data['client_id'])) {
-                jsonResponse(['success' => false, 'message' => 'Datos incompletos'], 400);
+            // Validar datos requeridos
+            if (empty($data['subject'])) {
+                jsonResponse(['success' => false, 'message' => 'El asunto es requerido'], 400);
+            }
+            
+            if (empty($data['description'])) {
+                jsonResponse(['success' => false, 'message' => 'La descripción es requerida'], 400);
+            }
+            
+            if (strlen($data['description']) < 20) {
+                jsonResponse(['success' => false, 'message' => 'La descripción debe tener al menos 20 caracteres'], 400);
+            }
+            
+            if (!isset($data['client_id']) || $data['client_id'] === null || $data['client_id'] === '') {
+                jsonResponse(['success' => false, 'message' => 'El cliente es requerido'], 400);
+            }
+            
+            if (!isset($data['category_id']) || $data['category_id'] === null || $data['category_id'] === '') {
+                jsonResponse(['success' => false, 'message' => 'La categoría es requerida'], 400);
+            }
+            
+            // Obtener información del cliente desde la tabla clients
+            require_once __DIR__ . '/../classes/Client.php';
+            $clientObj = new Client();
+            $clientData = $clientObj->getById($data['client_id']);
+            
+            if ($clientData) {
+                $data['client_email'] = $clientData['email'];
+                $data['client_name'] = $clientData['full_name'];
+            } else {
+                jsonResponse(['success' => false, 'message' => 'Cliente no encontrado'], 404);
             }
             
             $ticketId = $ticket->createTicket($data);
@@ -254,18 +282,20 @@ function handlePost($ticket) {
             // Agregar comentario
             $ticketId = $_POST['ticket_id'] ?? null;
             $comment = sanitizeInput($_POST['comment'] ?? '');
-            $isInternal = isset($_POST['is_internal']) && $_POST['is_internal'] === '1';
+            // Convertir is_internal a entero (0 o 1)
+            $isInternal = (isset($_POST['is_internal']) && $_POST['is_internal'] === '1') ? 1 : 0;
             
             if (!$ticketId || empty($comment)) {
                 jsonResponse(['success' => false, 'message' => 'Datos incompletos'], 400);
             }
             
             // Verificar permisos para comentarios internos
-            if ($isInternal) {
+            if ($isInternal === 1) {
                 requireRole([ROLE_ADMIN, ROLE_SUPERVISOR, ROLE_TECNICO]);
             }
             
-            $commentId = $ticket->addComment($ticketId, getCurrentUserId(), $comment, $isInternal);
+            // Pasar todos los parámetros explícitamente, incluyendo is_from_email como 0
+            $commentId = $ticket->addComment($ticketId, getCurrentUserId(), $comment, $isInternal, 0, null, null);
             
             if ($commentId) {
                 logActivity("Comentario agregado al ticket #{$ticketId}", 'info');

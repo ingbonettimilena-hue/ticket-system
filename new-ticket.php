@@ -6,6 +6,7 @@
 require_once __DIR__ . '/config/settings.php';
 require_once __DIR__ . '/classes/User.php';
 require_once __DIR__ . '/classes/Ticket.php';
+require_once __DIR__ . '/classes/Client.php';
 require_once __DIR__ . '/classes/Database.php';
 
 // Requerir autenticación
@@ -13,6 +14,7 @@ requireAuth();
 
 $user = new User();
 $ticket = new Ticket();
+$client = new Client();
 $db = Database::getInstance();
 
 $currentUser = $user->getCurrentUser();
@@ -22,10 +24,10 @@ $userId = getCurrentUserId();
 // Obtener categorías
 $categories = $db->select("SELECT id, name FROM categories WHERE active = 1 ORDER BY name");
 
-// Obtener clientes (solo para admin/supervisor)
+// Obtener clientes (solo para admin/supervisor/tecnico)
 $clients = [];
-if (in_array($role, [ROLE_ADMIN, ROLE_SUPERVISOR])) {
-    $clients = $db->select("SELECT id, username, full_name, email FROM users WHERE role = 'cliente' AND active = 1 ORDER BY full_name");
+if (in_array($role, [ROLE_ADMIN, ROLE_SUPERVISOR, ROLE_TECNICO])) {
+    $clients = $client->getAll(['active' => 1], 1, 1000);
 }
 
 // Obtener técnicos (solo para admin/supervisor)
@@ -44,8 +46,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $subject = sanitizeInput($_POST['subject'] ?? '');
         $description = sanitizeInput($_POST['description'] ?? '');
         $priority = $_POST['priority'] ?? 'media';
-        $categoryId = $_POST['category_id'] ?? null;
-        $dueDate = $_POST['due_date'] ?? null;
+        $categoryId = !empty($_POST['category_id']) ? $_POST['category_id'] : null;
+        $dueDate = !empty($_POST['due_date']) ? $_POST['due_date'] : null;
         
         if (empty($subject)) {
             $errors[] = 'El asunto es requerido';
@@ -71,11 +73,74 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             
             // Determinar cliente
             if ($role === ROLE_CLIENTE) {
-                $ticketData['client_id'] = $userId;
+                // Si es un cliente, buscar o crear su registro en la tabla clients
+                $clientEmail = $currentUser['email'];
+                $clientRecord = $client->getByEmail($clientEmail);
+                
+                if (!$clientRecord) {
+                    // Crear registro de cliente
+                    $clientId = $client->create([
+                        'email' => $clientEmail,
+                        'full_name' => $currentUser['full_name'],
+                        'active' => 1
+                    ]);
+                    $ticketData['client_id'] = $clientId;
+                    $ticketData['client_email'] = $clientEmail;
+                    $ticketData['client_name'] = $currentUser['full_name'];
+                } else {
+                    $ticketData['client_id'] = $clientRecord['id'];
+                    $ticketData['client_email'] = $clientRecord['email'];
+                    $ticketData['client_name'] = $clientRecord['full_name'];
+                }
             } else {
-                $ticketData['client_id'] = $_POST['client_id'] ?? null;
-                if (empty($ticketData['client_id'])) {
-                    $errors[] = 'Debe seleccionar un cliente';
+                // Admin, supervisor o técnico creando ticket
+                $selectedClientId = $_POST['client_id'] ?? null;
+                
+                if ($selectedClientId === 'new') {
+                    // Crear nuevo cliente
+                    $newClientName = sanitizeInput($_POST['new_client_name'] ?? '');
+                    $newClientEmail = sanitizeInput($_POST['new_client_email'] ?? '');
+                    $newClientCompany = sanitizeInput($_POST['new_client_company'] ?? '');
+                    $newClientPhone = sanitizeInput($_POST['new_client_phone'] ?? '');
+                    
+                    if (empty($newClientName) || empty($newClientEmail)) {
+                        $errors[] = 'Debe completar nombre y email del nuevo cliente';
+                    } elseif (!filter_var($newClientEmail, FILTER_VALIDATE_EMAIL)) {
+                        $errors[] = 'El email del cliente no es válido';
+                    } else {
+                        // Verificar si el email ya existe
+                        $existingClient = $client->getByEmail($newClientEmail);
+                        if ($existingClient) {
+                            $ticketData['client_id'] = $existingClient['id'];
+                        } else {
+                            try {
+                                $newClientId = $client->create([
+                                    'email' => $newClientEmail,
+                                    'full_name' => $newClientName,
+                                    'company' => $newClientCompany,
+                                    'phone' => $newClientPhone,
+                                    'active' => 1
+                                ]);
+                                $ticketData['client_id'] = $newClientId;
+                            } catch (Exception $e) {
+                                $errors[] = 'Error al crear el cliente: ' . $e->getMessage();
+                            }
+                        }
+                    }
+                } else {
+                    $ticketData['client_id'] = $selectedClientId;
+                    if (empty($ticketData['client_id'])) {
+                        $errors[] = 'Debe seleccionar un cliente';
+                    } else {
+                        // Obtener datos del cliente seleccionado
+                        $selectedClient = $client->getById($selectedClientId);
+                        if ($selectedClient) {
+                            $ticketData['client_email'] = $selectedClient['email'];
+                            $ticketData['client_name'] = $selectedClient['full_name'];
+                        } else {
+                            $errors[] = 'Cliente no encontrado';
+                        }
+                    }
                 }
             }
             
@@ -156,6 +221,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <li><a href="dashboard.php">Dashboard</a></li>
                 <li><a href="tickets.php">Tickets</a></li>
                 <li><a href="new-ticket.php" class="active">Nuevo Ticket</a></li>
+                <?php if (in_array($role, [ROLE_ADMIN, ROLE_SUPERVISOR, ROLE_TECNICO])): ?>
+                <li><a href="clients.php">Clientes</a></li>
+                <?php endif; ?>
                 <?php if (in_array($role, [ROLE_ADMIN, ROLE_SUPERVISOR])): ?>
                 <li><a href="reports.php">Reportes</a></li>
                 <li><a href="users.php">Usuarios</a></li>
@@ -169,7 +237,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <div class="user-dropdown">
                         <a href="profile.php">Mi Perfil</a>
                         <?php if ($role === ROLE_ADMIN): ?>
-                        <a href="settings.php">Configuración</a>
+                        <a href="settings.html">Configuración</a>
                         <?php endif; ?>
                         <hr style="margin: 0.5rem 0; border: none; border-top: 1px solid #dee2e6;">
                         <a href="auth/logout.php">Cerrar Sesión</a>
@@ -276,23 +344,102 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             </small>
                         </div>
 
-                        <!-- Cliente (solo visible para admin/supervisor) -->
-                        <?php if (in_array($role, [ROLE_ADMIN, ROLE_SUPERVISOR])): ?>
+                        <!-- Cliente (solo visible para admin/supervisor/tecnico) -->
+                        <?php if (in_array($role, [ROLE_ADMIN, ROLE_SUPERVISOR, ROLE_TECNICO])): ?>
                         <div class="form-group">
                             <label class="form-label" for="client_id">
                                 Cliente <span style="color: #dc3545;">*</span>
                             </label>
-                            <select class="form-control" id="client_id" name="client_id" required>
-                                <option value="">Seleccione un cliente</option>
-                                <?php foreach ($clients as $client): ?>
-                                <option value="<?php echo $client['id']; ?>" <?php echo (isset($_POST['client_id']) && $_POST['client_id'] == $client['id']) ? 'selected' : ''; ?>>
-                                    <?php echo htmlspecialchars($client['full_name'] . ' (' . $client['email'] . ')'); ?>
-                                </option>
-                                <?php endforeach; ?>
-                            </select>
+                            <div style="display: flex; gap: 0.5rem; align-items: flex-start;">
+                                <div style="flex: 1;">
+                                    <select class="form-control" id="client_id" name="client_id" required>
+                                        <option value="">Seleccione un cliente</option>
+                                        <option value="new">➕ Crear nuevo cliente</option>
+                                        <?php foreach ($clients as $clientItem): ?>
+                                        <option value="<?php echo $clientItem['id']; ?>"
+                                                data-email="<?php echo htmlspecialchars($clientItem['email']); ?>"
+                                                data-company="<?php echo htmlspecialchars($clientItem['company'] ?? ''); ?>"
+                                                <?php echo (isset($_POST['client_id']) && $_POST['client_id'] == $clientItem['id']) ? 'selected' : ''; ?>>
+                                            <?php echo htmlspecialchars($clientItem['full_name']); ?>
+                                            <?php if ($clientItem['company']): ?>
+                                                - <?php echo htmlspecialchars($clientItem['company']); ?>
+                                            <?php endif; ?>
+                                            (<?php echo htmlspecialchars($clientItem['email']); ?>)
+                                        </option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                </div>
+                            </div>
                             <small style="color: #6c757d;">
-                                Seleccione el cliente para quien se crea el ticket
+                                Seleccione un cliente existente o cree uno nuevo
                             </small>
+                        </div>
+
+                        <!-- Formulario para nuevo cliente (oculto por defecto) -->
+                        <div id="newClientForm" style="display: none; padding: 1rem; background-color: #f8f9fa; border-radius: 0.25rem; margin-top: 1rem;">
+                            <h4 style="margin-bottom: 1rem; font-size: 1.1rem;">Datos del Nuevo Cliente</h4>
+                            
+                            <div class="row">
+                                <div class="col-6">
+                                    <div class="form-group">
+                                        <label class="form-label" for="new_client_name">
+                                            Nombre Completo <span style="color: #dc3545;">*</span>
+                                        </label>
+                                        <input
+                                            type="text"
+                                            class="form-control"
+                                            id="new_client_name"
+                                            name="new_client_name"
+                                            placeholder="Ej: Juan Pérez"
+                                        >
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="form-group">
+                                        <label class="form-label" for="new_client_email">
+                                            Email <span style="color: #dc3545;">*</span>
+                                        </label>
+                                        <input
+                                            type="email"
+                                            class="form-control"
+                                            id="new_client_email"
+                                            name="new_client_email"
+                                            placeholder="cliente@ejemplo.com"
+                                        >
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-6">
+                                    <div class="form-group">
+                                        <label class="form-label" for="new_client_company">
+                                            Empresa
+                                        </label>
+                                        <input
+                                            type="text"
+                                            class="form-control"
+                                            id="new_client_company"
+                                            name="new_client_company"
+                                            placeholder="Nombre de la empresa"
+                                        >
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="form-group">
+                                        <label class="form-label" for="new_client_phone">
+                                            Teléfono
+                                        </label>
+                                        <input
+                                            type="tel"
+                                            class="form-control"
+                                            id="new_client_phone"
+                                            name="new_client_phone"
+                                            placeholder="+54 11 1234-5678"
+                                        >
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                         <?php endif; ?>
 
@@ -382,6 +529,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </footer>
 
     <script>
+        // Mostrar/ocultar formulario de nuevo cliente
+        const clientSelect = document.getElementById('client_id');
+        const newClientForm = document.getElementById('newClientForm');
+        
+        if (clientSelect && newClientForm) {
+            clientSelect.addEventListener('change', function() {
+                if (this.value === 'new') {
+                    newClientForm.style.display = 'block';
+                    // Hacer campos requeridos
+                    document.getElementById('new_client_name').required = true;
+                    document.getElementById('new_client_email').required = true;
+                } else {
+                    newClientForm.style.display = 'none';
+                    // Quitar requerimiento
+                    document.getElementById('new_client_name').required = false;
+                    document.getElementById('new_client_email').required = false;
+                }
+            });
+        }
+
         // Vista previa de archivos
         document.getElementById('attachments').addEventListener('change', function(e) {
             const filePreview = document.getElementById('filePreview');
@@ -411,6 +578,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 e.preventDefault();
                 alert('La descripción debe tener al menos 20 caracteres');
                 return false;
+            }
+            
+            // Validar cliente nuevo si está seleccionado
+            if (clientSelect && clientSelect.value === 'new') {
+                const newClientName = document.getElementById('new_client_name').value.trim();
+                const newClientEmail = document.getElementById('new_client_email').value.trim();
+                
+                if (!newClientName || !newClientEmail) {
+                    e.preventDefault();
+                    alert('Debe completar el nombre y email del nuevo cliente');
+                    return false;
+                }
+                
+                // Validar formato de email
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!emailRegex.test(newClientEmail)) {
+                    e.preventDefault();
+                    alert('El email del cliente no es válido');
+                    return false;
+                }
             }
             
             // Validar tamaño de archivos

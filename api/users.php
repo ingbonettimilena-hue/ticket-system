@@ -293,8 +293,14 @@ function handlePost($user) {
  * Manejar peticiones PUT
  */
 function handlePut($user) {
-    // Obtener datos del body
-    parse_str(file_get_contents("php://input"), $_PUT);
+    // Obtener datos del body como JSON
+    $input = file_get_contents("php://input");
+    $_PUT = json_decode($input, true);
+    
+    if (!$_PUT) {
+        // Intentar con parse_str como fallback
+        parse_str($input, $_PUT);
+    }
     
     $userId = $_PUT['id'] ?? null;
     

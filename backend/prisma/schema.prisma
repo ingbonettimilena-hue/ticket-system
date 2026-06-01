@@ -1,0 +1,28 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id         String   @id @default(uuid())
+  email      String   @unique
+  first_name String
+  last_name  String
+  role       String
+  created_at DateTime @default(now())
+}
+
+model Ticket {
+  id              String   @id @default(uuid())
+  ticket_number   String   @unique
+  subject         String
+  description     String?
+  status          String
+  priority        String
+  requester_email String
+  created_at      DateTime @default(now())
+}

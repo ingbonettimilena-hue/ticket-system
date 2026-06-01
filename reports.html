@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reportes - Sistema de Tickets</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+    <!-- Header y Navegación -->
+    <header class="header">
+        <nav class="navbar">
+            <a href="dashboard.php" class="navbar-brand">
+                🎫 Sistema de Tickets
+            </a>
+            
+            <ul class="navbar-menu">
+                <li><a href="dashboard.php">Dashboard</a></li>
+                <li><a href="tickets.php">Tickets</a></li>
+                <li><a href="new-ticket.php">Nuevo Ticket</a></li>
+                <li><a href="reports.php" class="active">Reportes</a></li>
+                <li><a href="users.php">Usuarios</a></li>
+                
+                <li class="user-menu">
+                    <a href="#" style="display: flex; align-items: center; gap: 0.5rem;">
+                        👤 Admin Usuario
+                        <span style="font-size: 0.7rem;">▼</span>
+                    </a>
+                    <div class="user-dropdown">
+                        <a href="profile.php">Mi Perfil</a>
+                        <a href="settings.html">Configuración</a>
+                        <hr style="margin: 0.5rem 0; border: none; border-top: 1px solid #dee2e6;">
+                        <a href="auth/logout.php">Cerrar Sesión</a>
+                    </div>
+                </li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Contenido Principal -->
+    <main style="padding: 2rem 0;">
+        <div class="container">
+            <!-- Título de la página -->
+            <div style="margin-bottom: 2rem;">
+                <h1 style="font-size: 2rem; margin-bottom: 0.5rem;">📊 Reportes y Estadísticas</h1>
+                <p style="color: #6c757d;">Análisis detallado del rendimiento del sistema</p>
+            </div>
+
+            <div class="alert alert-info">
+                <strong>🚧 Sección en Desarrollo</strong><br>
+                Los reportes detallados estarán disponibles próximamente. Por ahora, puedes ver las estadísticas básicas en el Dashboard.
+            </div>
+
+            <!-- Acceso rápido -->
+            <div class="card">
+                <div class="card-header">
+                    <h3>Accesos Rápidos</h3>
+                </div>
+                <div class="card-body">
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem;">
+                        <a href="dashboard.php" class="btn btn-primary" style="padding: 1.5rem; text-align: center;">
+                            📊 Ver Dashboard
+                        </a>
+                        <a href="tickets.php" class="btn btn-secondary" style="padding: 1.5rem; text-align: center;">
+                            📋 Ver Todos los Tickets
+                        </a>
+                        <a href="users.php" class="btn btn-secondary" style="padding: 1.5rem; text-align: center;">
+                            👥 Gestionar Usuarios
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer style="background-color: white; padding: 2rem 0; margin-top: 3rem; border-top: 1px solid #dee2e6;">
+        <div class="container text-center">
+            <p style="color: #6c757d; margin: 0;">© 2026 Sistema de Gestión de Tickets. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+</body>
+</html>

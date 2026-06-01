@@ -7,12 +7,15 @@
  */
 
 // Configuración de la base de datos
-define('DB_HOST', 'localhost');
+define('DB_HOST', '127.0.0.1');
 define('DB_NAME', 'ticket_system');
 define('DB_USER', 'root');
 define('DB_PASS', '');
-define('DB_PORT', '3307');
+define('DB_PORT', '3306');
 define('DB_CHARSET', 'utf8mb4');
+
+// Clave de encriptación para contraseñas de email
+define('EMAIL_ENCRYPTION_KEY', 'ticket_system_email_key_' . md5(DB_NAME . DB_HOST));
 
 // Opciones de PDO
 define('DB_OPTIONS', [

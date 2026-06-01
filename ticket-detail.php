@@ -68,12 +68,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         switch ($action) {
             case 'add_comment':
                 $comment = sanitizeInput($_POST['comment'] ?? '');
-                $isInternal = isset($_POST['is_internal']) && in_array($role, [ROLE_ADMIN, ROLE_SUPERVISOR, ROLE_TECNICO]);
+                // Convertir is_internal a booleano (0 o 1)
+                $isInternal = (isset($_POST['is_internal']) && $_POST['is_internal'] === '1' && in_array($role, [ROLE_ADMIN, ROLE_SUPERVISOR, ROLE_TECNICO])) ? 1 : 0;
                 
                 if (empty($comment)) {
                     $errors[] = 'El comentario no puede estar vacío';
                 } else {
-                    if ($ticket->addComment($ticketId, $userId, $comment, $isInternal)) {
+                    // Pasar todos los parámetros explícitamente, incluyendo is_from_email como 0
+                    if ($ticket->addComment($ticketId, $userId, $comment, $isInternal, 0, null, null)) {
                         $success = 'Comentario agregado exitosamente';
                         // Recargar comentarios
                         $comments = $ticket->getComments($ticketId, $includeInternal);
@@ -206,7 +208,7 @@ if (isset($_GET['success'])) {
                     <div class="user-dropdown">
                         <a href="profile.php">Mi Perfil</a>
                         <?php if ($role === ROLE_ADMIN): ?>
-                        <a href="settings.php">Configuración</a>
+                        <a href="settings.html">Configuración</a>
                         <?php endif; ?>
                         <hr style="margin: 0.5rem 0; border: none; border-top: 1px solid #dee2e6;">
                         <a href="auth/logout.php">Cerrar Sesión</a>

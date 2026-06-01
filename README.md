@@ -356,4 +356,3 @@ Desarrollado con ❤️ por el equipo de desarrollo.
 
 ---
 
-**Made with Bob** 🤖

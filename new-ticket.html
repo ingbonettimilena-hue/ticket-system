@@ -10,16 +10,16 @@
     <!-- Header y Navegación -->
     <header class="header">
         <nav class="navbar">
-            <a href="dashboard.html" class="navbar-brand">
+            <a href="dashboard.php" class="navbar-brand">
                 🎫 Sistema de Tickets
             </a>
             
             <ul class="navbar-menu">
-                <li><a href="dashboard.html">Dashboard</a></li>
-                <li><a href="tickets.html">Tickets</a></li>
-                <li><a href="new-ticket.html" class="active">Nuevo Ticket</a></li>
-                <li><a href="reports.html">Reportes</a></li>
-                <li><a href="users.html">Usuarios</a></li>
+                <li><a href="dashboard.php">Dashboard</a></li>
+                <li><a href="tickets.php">Tickets</a></li>
+                <li><a href="new-ticket.php" class="active">Nuevo Ticket</a></li>
+                <li><a href="reports.php">Reportes</a></li>
+                <li><a href="users.php">Usuarios</a></li>
                 
                 <li class="user-menu">
                     <a href="#" style="display: flex; align-items: center; gap: 0.5rem;">
@@ -27,10 +27,10 @@
                         <span style="font-size: 0.7rem;">▼</span>
                     </a>
                     <div class="user-dropdown">
-                        <a href="profile.html">Mi Perfil</a>
+                        <a href="profile.php">Mi Perfil</a>
                         <a href="settings.html">Configuración</a>
                         <hr style="margin: 0.5rem 0; border: none; border-top: 1px solid #dee2e6;">
-                        <a href="logout.php">Cerrar Sesión</a>
+                        <a href="auth/logout.php">Cerrar Sesión</a>
                     </div>
                 </li>
             </ul>
@@ -47,7 +47,7 @@
             </div>
 
             <!-- Formulario -->
-            <form id="newTicketForm" method="POST" action="tickets/create.php" enctype="multipart/form-data">
+            <form id="newTicketForm" method="POST" action="new-ticket.php" enctype="multipart/form-data">
                 <div class="card">
                     <div class="card-header">
                         <strong>Información del Ticket</strong>
@@ -122,18 +122,14 @@
                             </small>
                         </div>
 
-                        <!-- Cliente (solo visible para admin/supervisor) -->
-                        <div class="form-group" id="clientField">
-                            <label class="form-label" for="client">
+                        <!-- Cliente (solo visible para admin/supervisor/tecnico) -->
+                        <div class="form-group" id="clientField" style="display: none;">
+                            <label class="form-label" for="client_id">
                                 Cliente <span style="color: #dc3545;">*</span>
                             </label>
-                            <select class="form-control" id="client" name="client_id" required>
+                            <select class="form-control" id="client_id" name="client_id">
                                 <option value="">Seleccione un cliente</option>
-                                <option value="1">Juan Pérez (juan@email.com)</option>
-                                <option value="2">María García (maria@email.com)</option>
-                                <option value="3">Carlos López (carlos@email.com)</option>
-                                <option value="4">Ana Martínez (ana@email.com)</option>
-                                <option value="5">Pedro Rodríguez (pedro@email.com)</option>
+                                <!-- Se llenará dinámicamente -->
                             </select>
                             <small style="color: #6c757d;">
                                 Seleccione el cliente para quien se crea el ticket
@@ -147,9 +143,7 @@
                             </label>
                             <select class="form-control" id="assigned_to" name="assigned_to">
                                 <option value="">Sin asignar (se asignará automáticamente)</option>
-                                <option value="1">Carlos Técnico</option>
-                                <option value="2">Laura Soporte</option>
-                                <option value="3">Miguel Ayuda</option>
+                                <!-- Se llenará dinámicamente desde la API -->
                             </select>
                         </div>
 
@@ -222,7 +216,7 @@
                 <div class="card mt-4">
                     <div class="card-body">
                         <div class="d-flex gap-2 justify-content-between">
-                            <a href="tickets.html" class="btn btn-secondary">
+                            <a href="tickets.php" class="btn btn-secondary">
                                 ← Cancelar
                             </a>
                             <div class="d-flex gap-2">
@@ -250,6 +244,37 @@
         </div>
     </footer>
 
+        // Cargar técnicos al iniciar la página
+        async function loadTechnicians() {
+            try {
+                const response = await fetch('api/users.php?action=technicians');
+                const data = await response.json();
+                
+                if (data.success && data.data) {
+                    const select = document.getElementById('assigned_to');
+                    if (select) {
+                        // Mantener la opción por defecto
+                        select.innerHTML = '<option value="">Sin asignar (se asignará automáticamente)</option>';
+                        
+                        // Agregar técnicos
+                        data.data.forEach(tech => {
+                            const option = document.createElement('option');
+                            option.value = tech.id;
+                            option.textContent = tech.full_name;
+                            select.appendChild(option);
+                        });
+                    }
+                }
+            } catch (error) {
+                console.error('Error cargando técnicos:', error);
+            }
+        }
+        
+        // Cargar técnicos al cargar la página
+        document.addEventListener('DOMContentLoaded', function() {
+            loadTechnicians();
+        });
+        
     <script>
         // Vista previa de archivos
         document.getElementById('attachments').addEventListener('change', function(e) {
@@ -274,8 +299,6 @@
 
         // Validación del formulario
         document.getElementById('newTicketForm').addEventListener('submit', function(e) {
-            e.preventDefault();
-
             const subject = document.getElementById('subject').value.trim();
             const category = document.getElementById('category').value;
             const priority = document.getElementById('priority').value;
@@ -283,28 +306,44 @@
 
             // Validaciones
             if (!subject) {
-                alert('Por favor ingrese un asunto');
+                e.preventDefault();
+                alert('❌ Por favor ingrese un asunto');
                 return false;
             }
 
             if (!category) {
-                alert('Por favor seleccione una categoría');
+                e.preventDefault();
+                alert('❌ Por favor seleccione una categoría');
                 return false;
             }
 
             if (!priority) {
-                alert('Por favor seleccione una prioridad');
+                e.preventDefault();
+                alert('❌ Por favor seleccione una prioridad');
                 return false;
             }
 
             if (!description) {
-                alert('Por favor ingrese una descripción');
+                e.preventDefault();
+                alert('❌ Por favor ingrese una descripción');
                 return false;
             }
 
             if (description.length < 20) {
-                alert('La descripción debe tener al menos 20 caracteres');
+                e.preventDefault();
+                alert('❌ La descripción debe tener al menos 20 caracteres');
                 return false;
+            }
+
+            // Validar cliente si el campo está visible
+            const clientField = document.getElementById('clientField');
+            if (clientField && clientField.style.display !== 'none') {
+                const clientId = document.getElementById('client_id').value;
+                if (!clientId) {
+                    e.preventDefault();
+                    alert('❌ Por favor seleccione un cliente');
+                    return false;
+                }
             }
 
             // Validar tamaño de archivos
@@ -313,18 +352,14 @@
 
             for (let i = 0; i < files.length; i++) {
                 if (files[i].size > maxSize) {
-                    alert(`El archivo ${files[i].name} excede el tamaño máximo de 5MB`);
+                    e.preventDefault();
+                    alert(`❌ El archivo ${files[i].name} excede el tamaño máximo de 5MB`);
                     return false;
                 }
             }
 
-            // Si todo está bien, mostrar confirmación
-            if (confirm('¿Está seguro de crear este ticket?')) {
-                alert('Ticket creado exitosamente');
-                // Aquí se enviaría el formulario
-                // this.submit();
-                window.location.href = 'tickets.html';
-            }
+            // El formulario se enviará normalmente si pasa todas las validaciones
+            return true;
         });
 
         // Guardar borrador

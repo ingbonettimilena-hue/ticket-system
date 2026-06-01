@@ -1,0 +1,65 @@
+[2026-05-30 09:01:19] [info] [User: 1] Usuario #4 (mbonetti) creado
+[2026-05-30 12:01:39] [info] [User: 1] Usuario admin cerró sesión
+[2026-05-30 09:01:55] [info] [User: 4] Usuario #1 desactivado
+[2026-05-30 09:01:58] [info] [User: 4] Usuario #1 activado
+[2026-05-30 09:02:00] [info] [User: 4] Contraseña reseteada para usuario #1
+[2026-05-30 09:02:26] [info] [User: 4] Usuario #1 desactivado
+[2026-05-30 12:04:36] [info] [User: 4] Usuario mbonetti cerró sesión
+[2026-05-30 12:06:58] [info] [User: 4] Usuario mbonetti cerró sesión
+[2026-05-30 13:48:27] [info] [User: 1] Usuario admin cerró sesión
+[2026-05-30 14:02:23] [info] [User: 1] Usuario admin cerró sesión
+[2026-05-30 14:19:15] [info] [User: 1] Usuario admin cerró sesión
+[2026-05-30 14:33:05] [info] [User: 1] Usuario admin cerró sesión
+[2026-05-30 14:37:14] [info] [User: 1] Usuario admin cerró sesión
+[2026-05-30 14:42:13] [info] [User: 1] Usuario admin cerró sesión
+[2026-05-30 14:43:31] [info] [User: 1] Usuario admin cerró sesión
+[2026-05-30 14:43:51] [info] [User: 1] Usuario admin cerró sesión
+[2026-05-30 14:44:32] [info] [User: 1] Usuario admin cerró sesión
+[2026-05-30 14:46:46] [info] [User: 1] Usuario admin cerró sesión
+[2026-05-30 14:48:33] [info] [User: 1] Usuario admin cerró sesión
+[2026-05-30 15:03:26] [info] [User: 1] Usuario admin cerró sesión
+[2026-05-30 15:16:46] [info] [User: 1] Usuario admin cerró sesión
+[2026-05-30 15:38:02] [info] [User: 1] Usuario admin cerró sesión
+[2026-05-30 15:40:07] [info] [User: 1] Usuario admin cerró sesión
+[2026-05-30 20:34:44] [info] [User: 1] Usuario admin cerró sesión
+[2026-05-31 12:01:02] [info] [User: 1] Usuario admin cerró sesión
+[2026-05-31 12:04:49] [info] [User: 1] Usuario admin cerró sesión
+[2026-05-31 12:05:16] [info] [User: 1] Usuario admin cerró sesión
+[2026-05-31 12:05:49] [info] [User: 1] Usuario admin cerró sesión
+[2026-05-31 12:09:50] [info] [User: 1] Usuario admin cerró sesión
+[2026-05-31 09:12:38] [info] [User: 1] Usuario #2 (mbonetti) creado
+[2026-05-31 09:12:51] [info] [User: 1] Usuario #2 desactivado
+[2026-05-31 09:12:52] [info] [User: 1] Usuario #2 activado
+[2026-05-31 09:13:47] [info] [User: 2] Usuario #1 desactivado
+[2026-05-31 09:13:49] [info] [User: 2] Usuario #1 activado
+[2026-05-31 09:14:07] [info] [User: 2] Usuario #1 desactivado
+[2026-05-31 09:14:08] [info] [User: 2] Usuario #1 activado
+[2026-05-31 12:16:52] [info] [User: 2] Usuario mbonetti cerró sesión
+[2026-05-31 12:20:30] [info] [User: 2] Usuario mbonetti cerró sesión
+[2026-05-31 12:21:07] [info] [User: 2] Usuario mbonetti cerró sesión
+[2026-05-31 12:29:14] [info] [User: 2] Usuario mbonetti cerró sesión
+[2026-05-31 12:29:21] [info] [User: 2] Usuario mbonetti cerró sesión
+[2026-05-31 12:31:56] [info] [User: 1] Usuario admin cerró sesión
+[2026-05-31 10:18:16] [error] [User: 2] Error al crear ticket: Faltan datos requeridos
+[2026-05-31 10:19:05] [error] [User: 2] Error al crear ticket: Faltan datos requeridos
+[2026-05-31 10:19:11] [error] [User: 2] Error al crear ticket: Faltan datos requeridos
+[2026-05-31 10:19:32] [error] [User: 2] Error al crear ticket: Faltan datos requeridos
+[2026-05-31 10:19:43] [error] [User: 2] Error al crear ticket: Faltan datos requeridos
+[2026-05-31 13:20:46] [info] [User: 2] Usuario mbonetti cerró sesión
+[2026-05-31 13:21:01] [info] [User: 1] Usuario admin cerró sesión
+[2026-05-31 13:28:52] [info] [User: 2] Usuario mbonetti cerró sesión
+[2026-05-31 10:29:49] [error] [User: 2] Error al crear ticket: SQLSTATE[23000]: Integrity constraint violation: 1048 Column 'client_email' cannot be null
+[2026-06-01 13:09:54] [error] [User: 1] Error al crear ticket: SQLSTATE[23000]: Integrity constraint violation: 1048 Column 'client_email' cannot be null
+[2026-06-01 16:10:07] [info] [User: 1] Usuario admin cerró sesión
+[2026-06-01 13:10:38] [info] [User: 2] Usuario #2 actualizado
+[2026-06-01 13:11:25] [error] [User: 2] Error al crear ticket: SQLSTATE[23000]: Integrity constraint violation: 1048 Column 'client_email' cannot be null
+[2026-06-01 13:13:27] [error] [User: 2] Error al crear ticket: SQLSTATE[22007]: Invalid datetime format: 1292 Incorrect datetime value: '' for column 'due_date' at row 1
+[2026-06-01 16:13:33] [info] [User: 2] Usuario mbonetti cerró sesión
+[2026-06-01 13:14:18] [error] [User: 2] Error al crear ticket: SQLSTATE[22007]: Invalid datetime format: 1292 Incorrect datetime value: '' for column 'due_date' at row 1
+[2026-06-01 13:22:34] [info] [User: 2] Ticket #1 creado
+[2026-06-01 16:26:02] [info] [User: 2] Usuario mbonetti cerró sesión
+[2026-06-01 13:27:12] [info] [User: 2] Ticket #2 creado
+[2026-06-01 16:32:01] [info] [User: 2] Usuario mbonetti cerró sesión
+[2026-06-01 13:32:49] [info] [User: 2] Ticket #3 creado
+[2026-06-01 13:33:37] [info] [User: 2] Usuario #3 (Tecnico) creado
+[2026-06-01 16:36:10] [info] [User: 2] Usuario mbonetti cerró sesión

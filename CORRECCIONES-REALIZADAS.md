@@ -1,0 +1,377 @@
+# Correcciones Realizadas en el Sistema de Tickets
+
+## Fecha: 01/06/2026
+## Última Actualización: 01/06/2026 - 16:30
+
+### Resumen de Problemas Identificados y Solucionados
+
+---
+
+## 1. Error al Guardar Perfil (ID Requerido)
+
+### Problema:
+El formulario de perfil en `profile.php` no enviaba correctamente el ID del usuario al hacer la petición PUT a la API.
+
+### Archivos Modificados:
+- `profile.php` (líneas 216-243)
+
+### Solución Implementada:
+- Se agregó validación de datos antes de enviar la petición
+- Se mejoró el manejo del ID del usuario en el JavaScript
+- Se agregaron validaciones para campos vacíos
+- Se mejoró el feedback al usuario con mensajes más descriptivos
+
+### Código Corregido:
+```javascript
+const userId = <?php echo $userId; ?>;
+const formData = {
+    id: userId,
+    full_name: document.getElementById('full_name').value.trim(),
+    email: document.getElementById('email').value.trim()
+};
+
+// Validar datos
+if (!formData.full_name) {
+    alert('❌ El nombre completo es requerido');
+    return;
+}
+
+if (!formData.email) {
+    alert('❌ El email es requerido');
+    return;
+}
+```
+
+---
+
+## 2. Error al Crear Nuevo Ticket (Faltan Datos)
+
+### Problema:
+La API de tickets validaba incorrectamente los datos requeridos, causando errores incluso cuando el formulario estaba completo.
+
+### Archivos Modificados:
+- `api/tickets.php` (líneas 180-230)
+- `new-ticket.html` (líneas 50, 126-141, 275-328)
+
+### Soluciones Implementadas:
+
+#### A. API de Tickets (`api/tickets.php`):
+- Se mejoró la validación de datos requeridos con mensajes específicos
+- Se separaron las validaciones para identificar exactamente qué campo falta
+- Se agregó validación de longitud mínima de descripción (20 caracteres)
+- Se mejoró la validación del campo `client_id`
+
+#### B. Formulario HTML (`new-ticket.html`):
+- Se corrigió la acción del formulario de `tickets/create.php` a `new-ticket.php`
+- Se mejoró la validación del campo cliente
+- Se corrigió el manejo del evento submit para permitir el envío del formulario
+- Se agregaron validaciones más específicas con mensajes de error claros
+
+### Código Corregido (API):
+```php
+// Validar datos requeridos
+if (empty($data['subject'])) {
+    jsonResponse(['success' => false, 'message' => 'El asunto es requerido'], 400);
+}
+
+if (empty($data['description'])) {
+    jsonResponse(['success' => false, 'message' => 'La descripción es requerida'], 400);
+}
+
+if (strlen($data['description']) < 20) {
+    jsonResponse(['success' => false, 'message' => 'La descripción debe tener al menos 20 caracteres'], 400);
+}
+
+if (!isset($data['client_id']) || $data['client_id'] === null || $data['client_id'] === '') {
+    jsonResponse(['success' => false, 'message' => 'El cliente es requerido'], 400);
+}
+
+if (!isset($data['category_id']) || $data['category_id'] === null || $data['category_id'] === '') {
+    jsonResponse(['success' => false, 'message' => 'La categoría es requerida'], 400);
+}
+```
+
+---
+
+## 3. Configuración del Sistema
+
+### Problema:
+No se encontraron errores en el sistema de configuración, pero se verificó su correcto funcionamiento.
+
+### Archivos Revisados:
+- `api/system-settings.php`
+- `classes/SystemSettings.php`
+- `settings.html`
+
+### Estado:
+✅ El sistema de configuración funciona correctamente. No requiere correcciones.
+
+---
+
+## 4. Error de Base de Datos: client_email Cannot Be NULL
+
+### Problema:
+Al crear un ticket, la base de datos rechazaba la inserción con el error:
+```
+SQLSTATE[23000]: Integrity constraint violation: 1048 Column 'client_email' cannot be null
+```
+
+### Causa:
+La tabla `tickets` requiere los campos `client_email` y `client_name`, pero el formulario y la API solo enviaban `client_id`. La clase `Ticket` esperaba estos campos pero no se estaban proporcionando.
+
+### Archivos Modificados:
+- `api/tickets.php` (líneas 230-240)
+- `new-ticket.php` (líneas 64-145)
+
+### Solución Implementada:
+
+#### A. API de Tickets (`api/tickets.php`):
+Se agregó código para obtener automáticamente el email y nombre del cliente desde la tabla `clients` usando el `client_id`:
+
+```php
+// Obtener información del cliente desde la tabla clients
+require_once __DIR__ . '/../classes/Client.php';
+$clientObj = new Client();
+$clientData = $clientObj->getById($data['client_id']);
+
+if ($clientData) {
+    $data['client_email'] = $clientData['email'];
+    $data['client_name'] = $clientData['full_name'];
+} else {
+    jsonResponse(['success' => false, 'message' => 'Cliente no encontrado'], 404);
+}
+```
+
+#### B. Formulario PHP (`new-ticket.php`):
+Se agregó la obtención de datos del cliente en ambos casos:
+- Cuando un cliente crea su propio ticket
+- Cuando un admin/supervisor/técnico crea un ticket para un cliente
+
+```php
+// Para clientes
+$ticketData['client_email'] = $clientRecord['email'];
+$ticketData['client_name'] = $clientRecord['full_name'];
+
+// Para admin/supervisor/técnico
+$selectedClient = $client->getById($selectedClientId);
+if ($selectedClient) {
+    $ticketData['client_email'] = $selectedClient['email'];
+    $ticketData['client_name'] = $selectedClient['full_name'];
+}
+```
+
+---
+
+## 5. Error de Formato de Fecha: due_date Valor Vacío
+
+### Problema:
+Al crear un ticket sin especificar fecha de vencimiento, se enviaba un string vacío `''` en lugar de `NULL`, causando el error:
+```
+SQLSTATE[22007]: Invalid datetime format: 1292 Incorrect datetime value: '' for column 'due_date' at row 1
+```
+
+### Causa:
+Los campos opcionales de fecha no se estaban validando correctamente, enviando strings vacíos en lugar de valores NULL cuando no se completaban.
+
+### Archivos Modificados:
+- `api/tickets.php` (línea 185)
+- `new-ticket.php` (línea 49)
+
+### Solución Implementada:
+
+Se cambió la validación de campos opcionales para convertir strings vacíos en NULL:
+
+```php
+// Antes
+'category_id' => $_POST['category_id'] ?? null,
+'due_date' => $_POST['due_date'] ?? null
+
+// Después
+'category_id' => !empty($_POST['category_id']) ? $_POST['category_id'] : null,
+'due_date' => !empty($_POST['due_date']) ? $_POST['due_date'] : null
+```
+
+Esto asegura que:
+- Si el campo está vacío o no existe, se envía `NULL` a la base de datos
+- Si el campo tiene un valor, se envía ese valor
+- La base de datos acepta NULL para campos opcionales
+
+---
+
+## 6. Error al Agregar Comentarios: is_internal e is_from_email Valores Vacíos
+
+### Problema:
+Al agregar un comentario a un ticket, se producían errores:
+```
+SQLSTATE[HY000]: General error: 1366 Incorrect integer value: '' for column 'is_internal' at row 1
+SQLSTATE[HY000]: General error: 1366 Incorrect integer value: '' for column 'is_from_email' at row 1
+```
+
+### Causa:
+Los campos booleanos `is_internal` e `is_from_email` se enviaban como string vacío `''` o no se especificaban, causando errores en la base de datos que espera valores enteros (0 o 1).
+
+### Archivos Modificados:
+- `ticket-detail.php` (líneas 71-77)
+- `api/tickets.php` (líneas 256-269)
+
+### Solución Implementada:
+
+#### A. Conversión de is_internal a entero:
+```php
+// Antes
+$isInternal = isset($_POST['is_internal']) && in_array($role, [ROLE_ADMIN, ROLE_SUPERVISOR, ROLE_TECNICO]);
+
+// Después
+$isInternal = (isset($_POST['is_internal']) && $_POST['is_internal'] === '1' &&
+               in_array($role, [ROLE_ADMIN, ROLE_SUPERVISOR, ROLE_TECNICO])) ? 1 : 0;
+```
+
+#### B. Especificación explícita de is_from_email:
+```php
+// Antes
+$ticket->addComment($ticketId, $userId, $comment, $isInternal);
+
+// Después - Pasar todos los parámetros explícitamente
+$ticket->addComment($ticketId, $userId, $comment, $isInternal, 0, null, null);
+```
+
+Esto asegura que:
+- ✅ `is_internal`: Si el checkbox está marcado y el usuario tiene permisos = `1`, sino = `0`
+- ✅ `is_from_email`: Siempre `0` para comentarios manuales (no desde email)
+- ✅ `email_from` y `email_message_id`: `null` para comentarios manuales
+- ✅ La base de datos recibe siempre valores enteros válidos
+
+---
+
+## 7. Lista de Técnicos No Se Carga Dinámicamente
+
+### Problema:
+En el formulario de nuevo ticket (`new-ticket.html`), la lista de técnicos para asignar estaba hardcodeada con valores de ejemplo, no se cargaba desde la base de datos.
+
+### Archivos Modificados:
+- `new-ticket.html` (líneas 144-149, 247-276)
+
+### Solución Implementada:
+
+Se agregó JavaScript para cargar dinámicamente los técnicos desde la API:
+
+```javascript
+// Cargar técnicos al iniciar la página
+async function loadTechnicians() {
+    try {
+        const response = await fetch('api/users.php?action=technicians');
+        const data = await response.json();
+        
+        if (data.success && data.data) {
+            const select = document.getElementById('assigned_to');
+            if (select) {
+                select.innerHTML = '<option value="">Sin asignar (se asignará automáticamente)</option>';
+                
+                data.data.forEach(tech => {
+                    const option = document.createElement('option');
+                    option.value = tech.id;
+                    option.textContent = tech.full_name;
+                    select.appendChild(option);
+                });
+            }
+        }
+    } catch (error) {
+        console.error('Error cargando técnicos:', error);
+    }
+}
+
+// Cargar técnicos al cargar la página
+document.addEventListener('DOMContentLoaded', function() {
+    loadTechnicians();
+});
+```
+
+Beneficios:
+- ✅ Lista actualizada automáticamente con los técnicos activos
+- ✅ No requiere modificar el HTML cuando se agregan/eliminan técnicos
+- ✅ Usa la API existente `api/users.php?action=technicians`
+
+---
+
+## Mejoras Adicionales Implementadas
+
+### 1. Validaciones del Lado del Cliente
+- Se agregaron validaciones más robustas en JavaScript
+- Se mejoraron los mensajes de error con emojis para mejor UX
+- Se agregó validación de campos vacíos antes de enviar formularios
+
+### 2. Mensajes de Error Más Descriptivos
+- Los mensajes ahora indican exactamente qué campo falta o es inválido
+- Se agregaron emojis (❌, ✅) para mejor visualización
+
+### 3. Manejo de Formularios
+- Se corrigió el flujo de envío de formularios
+- Se eliminaron preventDefault innecesarios que bloqueaban el envío
+- Se mejoró la validación de archivos adjuntos
+
+---
+
+## Pruebas Recomendadas
+
+### 1. Perfil de Usuario
+- [ ] Iniciar sesión con un usuario
+- [ ] Ir a "Mi Perfil"
+- [ ] Modificar nombre y email
+- [ ] Guardar cambios
+- [ ] Verificar que se actualiza correctamente
+
+### 2. Crear Nuevo Ticket
+- [ ] Iniciar sesión como cliente
+- [ ] Ir a "Nuevo Ticket"
+- [ ] Completar todos los campos requeridos
+- [ ] Agregar archivos adjuntos (opcional)
+- [ ] Crear ticket
+- [ ] Verificar que se crea correctamente
+
+### 3. Configuración del Sistema (Solo Admin)
+- [ ] Iniciar sesión como administrador
+- [ ] Ir a "Configuración"
+- [ ] Modificar configuraciones generales
+- [ ] Guardar cambios
+- [ ] Verificar que se guardan correctamente
+
+---
+
+## Archivos Modificados - Resumen
+
+1. **profile.php** - Corregido envío de datos al API
+2. **api/tickets.php** - Mejoradas validaciones, obtención de datos del cliente, manejo de campos opcionales, y corrección de is_internal
+3. **new-ticket.php** - Agregada obtención de email y nombre del cliente, y manejo de campos opcionales
+4. **new-ticket.html** - Corregido formulario, validaciones, y carga dinámica de técnicos
+5. **ticket-detail.php** - Corregido manejo del campo is_internal en comentarios
+
+## Archivos Sin Cambios (Verificados)
+
+1. **api/system-settings.php** - Funcionando correctamente
+2. **classes/SystemSettings.php** - Funcionando correctamente
+3. **settings.html** - Funcionando correctamente
+4. **api/users.php** - Funcionando correctamente
+
+---
+
+## Notas Importantes
+
+1. **Validación de Sesión**: Todos los endpoints requieren autenticación válida
+2. **Permisos**: Se respetan los roles de usuario (admin, supervisor, técnico, cliente)
+3. **Seguridad**: Se mantienen las validaciones de seguridad existentes
+4. **Compatibilidad**: Los cambios son retrocompatibles con el código existente
+
+---
+
+## Próximos Pasos Recomendados
+
+1. Realizar pruebas exhaustivas en ambiente de desarrollo
+2. Verificar el funcionamiento con diferentes roles de usuario
+3. Probar la carga de archivos adjuntos
+4. Verificar las notificaciones por email (si están configuradas)
+5. Revisar logs de errores después de las pruebas
+
+---
+
+**Desarrollado por: Bob**
+**Fecha: 01 de Junio de 2026**

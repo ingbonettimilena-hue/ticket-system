@@ -164,7 +164,7 @@ $resolutionByMonth = $db->select($query);
                     <div class="user-dropdown">
                         <a href="profile.php">Mi Perfil</a>
                         <?php if ($role === ROLE_ADMIN): ?>
-                        <a href="settings.php">Configuración</a>
+                        <a href="settings.html">Configuración</a>
                         <?php endif; ?>
                         <hr style="margin: 0.5rem 0; border: none; border-top: 1px solid #dee2e6;">
                         <a href="auth/logout.php">Cerrar Sesión</a>

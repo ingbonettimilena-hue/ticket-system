@@ -1,9 +1,12 @@
 <?php
 /**
  * Configuración General del Sistema
- * 
+ *
  * Funciones auxiliares y configuración de sesión
  */
+
+// Cargar configuración de base de datos primero
+require_once __DIR__ . '/database.php';
 
 // Iniciar sesión si no está iniciada
 if (session_status() === PHP_SESSION_NONE) {
@@ -14,8 +17,11 @@ if (session_status() === PHP_SESSION_NONE) {
 date_default_timezone_set('America/Buenos_Aires');
 
 // Configuración de errores (cambiar en producción)
-ini_set('display_errors', 1);
-ini_set('display_startup_errors', 1);
+// Para APIs, desactivar display_errors para evitar contaminar JSON
+if (php_sapi_name() !== 'cli') {
+    ini_set('display_errors', 0);
+    ini_set('display_startup_errors', 0);
+}
 error_reporting(E_ALL);
 
 // Constantes del sistema
