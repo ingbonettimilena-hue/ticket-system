@@ -70,7 +70,7 @@ function requireAuth() {
 
 /**
  * Verificar rol del usuario
- * 
+ *
  * @param string|array $roles Rol o roles permitidos
  * @return bool True si tiene el rol
  */
@@ -83,7 +83,8 @@ function hasRole($roles) {
         $roles = [$roles];
     }
     
-    return in_array($_SESSION['role'], $roles);
+    $userRole = $_SESSION['user_role'] ?? $_SESSION['role'] ?? null;
+    return $userRole && in_array($userRole, $roles);
 }
 
 /**
@@ -114,11 +115,11 @@ function getCurrentUserId() {
 
 /**
  * Obtener rol del usuario actual
- * 
+ *
  * @return string|null Rol del usuario o null
  */
 function getCurrentUserRole() {
-    return $_SESSION['role'] ?? null;
+    return $_SESSION['user_role'] ?? $_SESSION['role'] ?? null;
 }
 
 /**

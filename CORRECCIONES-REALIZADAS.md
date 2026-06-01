@@ -375,3 +375,118 @@ Beneficios:
 
 **Desarrollado por: Bob**
 **Fecha: 01 de Junio de 2026**
+
+---
+
+## 2. Error al Guardar Configuraciones del Sistema
+
+### Problema:
+Las configuraciones del sistema (general, tickets, notificaciones) no se guardaban correctamente debido a un formato incorrecto de datos enviados desde el frontend.
+
+### Archivos Modificados:
+- `settings.html` (líneas 721-842)
+- `api/system-settings.php` (líneas 99-184)
+- `classes/SystemSettings.php` (líneas 150-187)
+
+### Solución Implementada:
+
+#### 1. settings.html
+- ✅ Corregido formato de datos en `saveGeneralSettings()`: cambió de array a objeto
+- ✅ Corregido formato de datos en `saveTicketSettings()`: cambió de array a objeto
+- ✅ Corregido formato de datos en `saveNotificationSettings()`: cambió de array a objeto
+
+**Formato anterior (incorrecto):**
+```javascript
+const settings = [
+    { key: 'system_name', value: 'valor', type: 'string', category: 'general' }
+];
+```
+
+**Formato nuevo (correcto):**
+```javascript
+const settings = {
+    system_name: { value: 'valor', type: 'string', category: 'general' }
+};
+```
+
+#### 2. api/system-settings.php
+- ✅ Mejorado manejo de múltiples formatos de entrada
+- ✅ Agregados logs de depuración para troubleshooting
+- ✅ Mejorado manejo de errores con mensajes más descriptivos
+- ✅ Agregado contador de configuraciones guardadas
+- ✅ Agregado registro de actividad con `logActivity()`
+
+#### 3. classes/SystemSettings.php
+- ✅ Mejorado método `updateMultiple()` con validación de entrada
+- ✅ Agregado manejo robusto de diferentes formatos de datos
+- ✅ Agregados logs de depuración
+- ✅ Mejorado retorno de éxito (verifica que al menos 1 configuración se guardó)
+- ✅ Mejor manejo de valores nulos
+
+### Resultado:
+- ✅ Las configuraciones del sistema ahora se guardan correctamente
+- ✅ Mejor feedback al usuario sobre el resultado de las operaciones
+- ✅ Logs detallados para depuración futura
+- ✅ Manejo robusto de errores
+
+---
+
+---
+
+## 3. Corrección Adicional: Compatibilidad de Variables de Sesión
+
+### Problema:
+Inconsistencia en los nombres de variables de sesión para el rol del usuario (`$_SESSION['role']` vs `$_SESSION['user_role']`).
+
+### Archivos Modificados:
+- `config/settings.php` (líneas 77-87, 120-122)
+- `classes/SystemSettings.php` (líneas 46-86)
+
+### Solución Implementada:
+
+#### 1. config/settings.php
+- ✅ Función `getCurrentUserRole()` ahora busca ambas variables: `user_role` y `role`
+- ✅ Función `hasRole()` actualizada para manejar ambos formatos
+- Compatibilidad hacia atrás garantizada
+
+#### 2. classes/SystemSettings.php
+- ✅ Método `set()` ahora obtiene el `user_id` de forma segura
+- ✅ Verifica si la función `getCurrentUserId()` existe antes de usarla
+- ✅ Fallback a `$_SESSION['user_id']` si la función no está disponible
+- ✅ Mejor manejo de errores con logs descriptivos
+
+### Código Corregido:
+```php
+// En config/settings.php
+function getCurrentUserRole() {
+    return $_SESSION['user_role'] ?? $_SESSION['role'] ?? null;
+}
+
+function hasRole($roles) {
+    if (!isAuthenticated()) {
+        return false;
+    }
+    
+    if (is_string($roles)) {
+        $roles = [$roles];
+    }
+    
+    $userRole = $_SESSION['user_role'] ?? $_SESSION['role'] ?? null;
+    return $userRole && in_array($userRole, $roles);
+}
+
+// En SystemSettings.php
+$userId = null;
+if (function_exists('getCurrentUserId')) {
+    $userId = getCurrentUserId();
+} elseif (isset($_SESSION['user_id'])) {
+    $userId = $_SESSION['user_id'];
+}
+```
+
+### Resultado:
+- ✅ Compatibilidad con diferentes formatos de sesión
+- ✅ No más errores por variables de sesión no definidas
+- ✅ Sistema más robusto y tolerante a fallos
+
+---

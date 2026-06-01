@@ -720,13 +720,13 @@
 
         // Guardar configuración general
         async function saveGeneralSettings() {
-            const settings = [
-                { key: 'system_name', value: document.getElementById('system_name').value, type: 'string', category: 'general' },
-                { key: 'timezone', value: document.getElementById('timezone').value, type: 'string', category: 'general' },
-                { key: 'date_format', value: document.getElementById('date_format').value, type: 'string', category: 'general' },
-                { key: 'time_format', value: document.getElementById('time_format').value, type: 'string', category: 'general' },
-                { key: 'session_timeout', value: parseInt(document.getElementById('session_timeout').value), type: 'number', category: 'general' }
-            ];
+            const settings = {
+                system_name: { value: document.getElementById('system_name').value, type: 'string', category: 'general' },
+                timezone: { value: document.getElementById('timezone').value, type: 'string', category: 'general' },
+                date_format: { value: document.getElementById('date_format').value, type: 'string', category: 'general' },
+                time_format: { value: document.getElementById('time_format').value, type: 'string', category: 'general' },
+                session_timeout: { value: parseInt(document.getElementById('session_timeout').value), type: 'number', category: 'general' }
+            };
 
             try {
                 const response = await fetch('api/system-settings.php', {
@@ -764,14 +764,14 @@
 
         // Guardar configuración de tickets
         async function saveTicketSettings() {
-            const settings = [
-                { key: 'ticket_prefix', value: document.getElementById('ticket_prefix').value, type: 'string', category: 'tickets' },
-                { key: 'tickets_per_page', value: parseInt(document.getElementById('tickets_per_page').value), type: 'number', category: 'tickets' },
-                { key: 'auto_close_resolved_days', value: parseInt(document.getElementById('auto_close_resolved_days').value), type: 'number', category: 'tickets' },
-                { key: 'auto_assign_tickets', value: document.getElementById('auto_assign_tickets').checked, type: 'boolean', category: 'tickets' },
-                { key: 'max_file_size', value: parseInt(document.getElementById('max_file_size').value), type: 'number', category: 'tickets' },
-                { key: 'allowed_extensions', value: document.getElementById('allowed_extensions').value, type: 'string', category: 'tickets' }
-            ];
+            const settings = {
+                ticket_prefix: { value: document.getElementById('ticket_prefix').value, type: 'string', category: 'tickets' },
+                tickets_per_page: { value: parseInt(document.getElementById('tickets_per_page').value), type: 'number', category: 'tickets' },
+                auto_close_resolved_days: { value: parseInt(document.getElementById('auto_close_resolved_days').value), type: 'number', category: 'tickets' },
+                auto_assign_tickets: { value: document.getElementById('auto_assign_tickets').checked, type: 'boolean', category: 'tickets' },
+                max_file_size: { value: parseInt(document.getElementById('max_file_size').value), type: 'number', category: 'tickets' },
+                allowed_extensions: { value: document.getElementById('allowed_extensions').value, type: 'string', category: 'tickets' }
+            };
 
             try {
                 const response = await fetch('api/system-settings.php', {
@@ -812,15 +812,15 @@
 
         // Guardar configuración de notificaciones
         async function saveNotificationSettings() {
-            const settings = [
-                { key: 'email_notifications', value: document.getElementById('email_notifications').checked, type: 'boolean', category: 'notifications' },
-                { key: 'email_check_interval', value: parseInt(document.getElementById('email_check_interval').value), type: 'number', category: 'notifications' },
-                { key: 'reply_separator', value: document.getElementById('reply_separator').value, type: 'string', category: 'notifications' },
-                { key: 'notify_new_ticket', value: document.getElementById('notify_new_ticket').checked, type: 'boolean', category: 'notifications' },
-                { key: 'notify_ticket_assigned', value: document.getElementById('notify_assigned').checked, type: 'boolean', category: 'notifications' },
-                { key: 'notify_ticket_comment', value: document.getElementById('notify_comment').checked, type: 'boolean', category: 'notifications' },
-                { key: 'notify_ticket_status_change', value: document.getElementById('notify_status').checked, type: 'boolean', category: 'notifications' }
-            ];
+            const settings = {
+                email_notifications: { value: document.getElementById('email_notifications').checked, type: 'boolean', category: 'notifications' },
+                email_check_interval: { value: parseInt(document.getElementById('email_check_interval').value), type: 'number', category: 'notifications' },
+                reply_separator: { value: document.getElementById('reply_separator').value, type: 'string', category: 'notifications' },
+                notify_new_ticket: { value: document.getElementById('notify_new_ticket').checked, type: 'boolean', category: 'notifications' },
+                notify_ticket_assigned: { value: document.getElementById('notify_assigned').checked, type: 'boolean', category: 'notifications' },
+                notify_ticket_comment: { value: document.getElementById('notify_comment').checked, type: 'boolean', category: 'notifications' },
+                notify_ticket_status_change: { value: document.getElementById('notify_status').checked, type: 'boolean', category: 'notifications' }
+            };
 
             try {
                 const response = await fetch('api/system-settings.php', {

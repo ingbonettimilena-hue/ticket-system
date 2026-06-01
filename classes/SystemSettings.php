@@ -51,11 +51,19 @@ class SystemSettings {
             // Convertir valor según tipo
             $storedValue = $this->prepareValue($value, $type);
             
+            // Obtener user_id de forma segura
+            $userId = null;
+            if (function_exists('getCurrentUserId')) {
+                $userId = getCurrentUserId();
+            } elseif (isset($_SESSION['user_id'])) {
+                $userId = $_SESSION['user_id'];
+            }
+            
             $stmt = $this->db->prepare("
-                INSERT INTO system_settings 
-                (setting_key, setting_value, setting_type, category, description, updated_by) 
+                INSERT INTO system_settings
+                (setting_key, setting_value, setting_type, category, description, updated_by)
                 VALUES (?, ?, ?, ?, ?, ?)
-                ON DUPLICATE KEY UPDATE 
+                ON DUPLICATE KEY UPDATE
                 setting_value = VALUES(setting_value),
                 setting_type = VALUES(setting_type),
                 category = VALUES(category),
@@ -70,7 +78,7 @@ class SystemSettings {
                 $type,
                 $category,
                 $description,
-                getCurrentUserId()
+                $userId
             ]);
             
             // Actualizar caché
@@ -80,7 +88,7 @@ class SystemSettings {
             
             return $result;
         } catch (PDOException $e) {
-            error_log("Error setting configuration: " . $e->getMessage());
+            error_log("SystemSettings::set - Error setting '{$key}': " . $e->getMessage());
             return false;
         }
     }
@@ -151,20 +159,41 @@ class SystemSettings {
      * Actualizar múltiples configuraciones
      */
     public function updateMultiple($settings) {
+        if (!is_array($settings) || empty($settings)) {
+            error_log("SystemSettings::updateMultiple - Invalid settings array");
+            return false;
+        }
+        
         $success = true;
+        $count = 0;
         
         foreach ($settings as $key => $data) {
-            $value = $data['value'] ?? $data;
-            $type = $data['type'] ?? 'string';
-            $category = $data['category'] ?? 'general';
-            $description = $data['description'] ?? null;
+            // Si $data es un array con 'value', extraer los datos
+            if (is_array($data)) {
+                $value = $data['value'] ?? null;
+                $type = $data['type'] ?? 'string';
+                $category = $data['category'] ?? 'general';
+                $description = $data['description'] ?? null;
+            } else {
+                // Si $data es un valor directo
+                $value = $data;
+                $type = 'string';
+                $category = 'general';
+                $description = null;
+            }
             
-            if (!$this->set($key, $value, $type, $category, $description)) {
-                $success = false;
+            if ($value !== null) {
+                if ($this->set($key, $value, $type, $category, $description)) {
+                    $count++;
+                } else {
+                    error_log("SystemSettings::updateMultiple - Failed to set '{$key}'");
+                    $success = false;
+                }
             }
         }
         
-        return $success;
+        error_log("SystemSettings::updateMultiple - Updated {$count} settings");
+        return $success && $count > 0;
     }
     
     /**

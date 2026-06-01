@@ -100,13 +100,17 @@ function handleGet($settings) {
  * POST/PUT - Guardar configuraciones
  */
 function handleSave($settings) {
-    $data = json_decode(file_get_contents('php://input'), true);
+    $input = file_get_contents('php://input');
+    $data = json_decode($input, true);
+    
+    // Log para depuración
+    error_log("System Settings - Input received: " . $input);
     
     if (!$data) {
         http_response_code(400);
         echo json_encode([
             'success' => false,
-            'message' => 'Datos inválidos'
+            'message' => 'Datos inválidos o JSON mal formado'
         ]);
         return;
     }
@@ -122,6 +126,7 @@ function handleSave($settings) {
         $success = $settings->set($key, $value, $type, $category, $description);
         
         if ($success) {
+            logActivity("Configuración '{$key}' actualizada", 'info');
             echo json_encode([
                 'success' => true,
                 'message' => 'Configuración guardada exitosamente'
@@ -134,17 +139,38 @@ function handleSave($settings) {
             ]);
         }
     }
-    // Si son múltiples configuraciones
+    // Si son múltiples configuraciones en formato { settings: {...} }
     elseif (isset($data['settings']) && is_array($data['settings'])) {
-        $success = $settings->updateMultiple($data['settings']);
+        error_log("System Settings - Processing multiple settings");
         
-        if ($success) {
+        $settingsData = $data['settings'];
+        $success = true;
+        $count = 0;
+        
+        foreach ($settingsData as $key => $config) {
+            if (is_array($config) && isset($config['value'])) {
+                $value = $config['value'];
+                $type = $config['type'] ?? 'string';
+                $category = $config['category'] ?? 'general';
+                $description = $config['description'] ?? null;
+                
+                if ($settings->set($key, $value, $type, $category, $description)) {
+                    $count++;
+                } else {
+                    $success = false;
+                    error_log("System Settings - Failed to save: {$key}");
+                }
+            }
+        }
+        
+        if ($success && $count > 0) {
             // Limpiar caché
             SystemSettings::clearCache();
+            logActivity("Configuraciones del sistema actualizadas ({$count} configuraciones)", 'info');
             
             echo json_encode([
                 'success' => true,
-                'message' => 'Configuraciones guardadas exitosamente'
+                'message' => "Configuraciones guardadas exitosamente ({$count} configuraciones)"
             ]);
         } else {
             http_response_code(500);
@@ -154,25 +180,54 @@ function handleSave($settings) {
             ]);
         }
     }
-    // Formato alternativo: objeto con configuraciones
+    // Formato alternativo: objeto directo con configuraciones
     else {
+        error_log("System Settings - Processing alternative format");
+        
         $settingsData = [];
         foreach ($data as $key => $value) {
-            if (is_array($value) && isset($value['value'])) {
-                $settingsData[$key] = $value;
-            } else {
-                $settingsData[$key] = ['value' => $value];
+            if ($key !== 'settings') { // Evitar procesar la clave 'settings' si existe
+                if (is_array($value) && isset($value['value'])) {
+                    $settingsData[$key] = $value;
+                } else {
+                    $settingsData[$key] = ['value' => $value];
+                }
             }
         }
         
-        $success = $settings->updateMultiple($settingsData);
+        if (empty($settingsData)) {
+            http_response_code(400);
+            echo json_encode([
+                'success' => false,
+                'message' => 'No se encontraron configuraciones para guardar'
+            ]);
+            return;
+        }
         
-        if ($success) {
+        $success = true;
+        $count = 0;
+        
+        foreach ($settingsData as $key => $config) {
+            $value = $config['value'];
+            $type = $config['type'] ?? 'string';
+            $category = $config['category'] ?? 'general';
+            $description = $config['description'] ?? null;
+            
+            if ($settings->set($key, $value, $type, $category, $description)) {
+                $count++;
+            } else {
+                $success = false;
+                error_log("System Settings - Failed to save: {$key}");
+            }
+        }
+        
+        if ($success && $count > 0) {
             SystemSettings::clearCache();
+            logActivity("Configuraciones del sistema actualizadas ({$count} configuraciones)", 'info');
             
             echo json_encode([
                 'success' => true,
-                'message' => 'Configuraciones guardadas exitosamente'
+                'message' => "Configuraciones guardadas exitosamente ({$count} configuraciones)"
             ]);
         } else {
             http_response_code(500);
