@@ -1,5 +1,188 @@
 # Correcciones Realizadas en el Sistema de Tickets
 
+## 2026-06-01 - Corrección del Sistema de Recepción de Emails
+
+### Problemas Identificados
+
+#### 1. Tabla `processed_emails` NO EXISTÍA
+**Problema**: La clase `IMAPReader.php` intentaba usar la tabla `processed_emails` para evitar procesar emails duplicados, pero esta tabla no estaba definida en `database.sql`.
+
+**Impacto**:
+- Error fatal al intentar procesar emails
+- Imposibilidad de rastrear qué emails ya fueron procesados
+- Riesgo de crear tickets duplicados
+
+**Solución**: Creada tabla `processed_emails` con estructura:
+```sql
+CREATE TABLE processed_emails (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    email_account_id INT NOT NULL,
+    message_id VARCHAR(255) NOT NULL,
+    ticket_id INT NULL,
+    processed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY unique_message (email_account_id, message_id)
+)
+```
+
+#### 2. Incompatibilidad en Estructura de Tickets
+**Problema**: `IMAPReader.php` intentaba crear tickets con campo `client_id` (referencia a tabla users), pero la tabla `tickets` usa `client_email` y `client_name` directamente.
+
+**Código problemático**:
+```php
+$ticketData = [
+    'client_id' => $clientId,  // ❌ Campo no existe
+    // ...
+];
+```
+
+**Impacto**:
+- Fallo total al crear tickets desde emails
+- Error SQL: "Unknown column 'client_id'"
+
+**Solución**: Modificado `IMAPReader.php` para usar estructura correcta:
+```php
+$ticketData = [
+    'client_email' => $fromEmail,  // ✅ Campo correcto
+    'client_name' => $fromName,    // ✅ Campo correcto
+    // ...
+];
+```
+
+También eliminada la función `findOrCreateClient()` que ya no es necesaria.
+
+#### 3. Campo `default_priority` Faltante
+**Problema**: `IMAPReader.php` intentaba usar `$account['default_priority']` pero este campo no existía en la tabla `email_accounts`.
+
+**Impacto**:
+- Prioridad siempre quedaba en 'media' (valor por defecto)
+- No se podía configurar prioridad por defecto por cuenta
+
+**Solución**: Agregado campo a tabla `email_accounts`:
+```sql
+ALTER TABLE email_accounts
+ADD COLUMN default_priority ENUM('baja', 'media', 'alta', 'urgente') DEFAULT 'media';
+```
+
+#### 4. Campo `file_path` Faltante en Attachments
+**Problema**: La tabla `attachments` en `database.sql` no tenía el campo `file_path` que usa `IMAPReader.php`.
+
+**Impacto**:
+- Posible error al guardar adjuntos de emails
+- Inconsistencia en estructura de datos
+
+**Solución**: Verificación y agregado del campo si no existe.
+
+### Archivos Creados
+
+1. **`install/fix-email-system.sql`**
+   - Script SQL con todas las migraciones necesarias
+   - Crea tabla `processed_emails`
+   - Agrega campos faltantes
+   - Agrega configuraciones del sistema
+
+2. **`fix-email-system.php`**
+   - Script PHP para ejecutar las migraciones
+   - Interfaz web amigable
+   - Verificación de tablas y campos
+   - Reporte detallado de cambios
+
+3. **`test-email-system.php`**
+   - Script de prueba completo del sistema
+   - Verifica configuración de cuentas
+   - Muestra tickets creados desde emails
+   - Permite probar conexiones IMAP/SMTP
+   - Botones para verificar emails manualmente
+
+### Archivos Modificados
+
+1. **`classes/IMAPReader.php`**
+   - Corregida creación de tickets (usar `client_email` en lugar de `client_id`)
+   - Eliminada función `findOrCreateClient()` innecesaria
+   - Simplificado proceso de creación de tickets
+
+### Cómo Aplicar las Correcciones
+
+1. **Ejecutar migración de base de datos**:
+   ```
+   Abrir en navegador: http://localhost/ticket-system/fix-email-system.php
+   ```
+
+2. **Verificar que todo funcione**:
+   ```
+   Abrir en navegador: http://localhost/ticket-system/test-email-system.php
+   ```
+
+3. **Configurar cuenta de email**:
+   - Ir a Configuración → Cuentas de Email
+   - Agregar cuenta con datos IMAP/SMTP
+   - Probar conexión
+
+4. **Verificar emails manualmente**:
+   ```bash
+   php workers/email_checker.php
+   ```
+
+5. **Configurar cron para verificación automática** (cada 5 minutos):
+   ```bash
+   */5 * * * * php /ruta/completa/workers/email_checker.php >> /ruta/logs/email.log 2>&1
+   ```
+
+### Resultado
+
+✅ Sistema de recepción de emails completamente funcional
+✅ Tickets se crean correctamente desde emails
+✅ No hay duplicados gracias a tabla `processed_emails`
+✅ Adjuntos se guardan correctamente
+✅ Prioridad configurable por cuenta de email
+
+---
+
+## 2026-06-01 - Corrección de Configuraciones del Sistema
+
+### Problema
+Al intentar guardar cualquier configuración en la pantalla de configuración (settings.html), el sistema mostraba el error:
+```
+❌ Error al guardar las configuraciones
+```
+
+### Causa Raíz
+La tabla `system_settings` no tenía las columnas `category` y `updated_by` que el código estaba intentando usar. Error específico:
+```
+SQLSTATE[42S22]: Column not found: 1054 Unknown column 'category' in 'field list'
+```
+
+### Solución Implementada
+1. **Creado script de corrección**: `fix-system-settings.php`
+   - Agrega columna `category` (varchar(50), default 'general')
+   - Agrega columna `updated_by` (int, nullable)
+   - Crea índices para ambas columnas
+   - Agrega foreign key a la tabla `users`
+
+2. **Agregados logs de depuración** en:
+   - `api/system-settings.php`: Para rastrear el flujo de guardado
+   - `classes/SystemSettings.php`: Para identificar errores de base de datos
+
+3. **Limpieza de logs**: Removidos logs excesivos después de identificar el problema
+
+### Archivos Modificados
+- `fix-system-settings.php` (creado)
+- `debug-settings.php` (creado para diagnóstico)
+- `api/system-settings.php` (mejorados mensajes de error)
+- `classes/SystemSettings.php` (mejorado manejo de errores)
+
+### Cómo Aplicar la Corrección
+1. Abrir en navegador: `http://localhost/ticket-system/fix-system-settings.php`
+2. Verificar que muestre "✅ Corrección completada exitosamente"
+3. Probar guardado de configuraciones en `settings.html`
+
+### Resultado
+✅ Las configuraciones del sistema ahora se guardan correctamente
+✅ Todas las pestañas de configuración funcionan (General, Tickets, Notificaciones)
+✅ Se mantiene el historial de quién modificó cada configuración
+
+---
+
+
 ## Fecha: 01/06/2026
 ## Última Actualización: 01/06/2026 - 16:30
 

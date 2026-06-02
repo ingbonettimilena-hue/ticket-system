@@ -90,6 +90,13 @@ class Ticket {
     }
     
     /**
+     * Alias para createTicket (compatibilidad)
+     */
+    public function create($data) {
+        return $this->createTicket($data);
+    }
+    
+    /**
      * Obtener ticket por ID
      * 
      * @param int $id ID del ticket

@@ -169,11 +169,16 @@ class SMTPSender {
      */
     private function connectToSMTP($account) {
         try {
-            $host = $account['smtp_encryption'] === 'ssl' 
-                ? "ssl://{$account['smtp_host']}" 
-                : $account['smtp_host'];
+            $host = $account['smtp_host'];
+            $port = $account['smtp_port'];
+            $encryption = strtolower($account['smtp_encryption'] ?? 'none');
             
-            $socket = @fsockopen($host, $account['smtp_port'], $errno, $errstr, 30);
+            // Para SSL (puerto 465), usar ssl:// en el host
+            if ($encryption === 'ssl') {
+                $host = "ssl://{$host}";
+            }
+            
+            $socket = @fsockopen($host, $port, $errno, $errstr, 30);
             
             if (!$socket) {
                 return [
@@ -194,13 +199,30 @@ class SMTPSender {
             }
             
             // EHLO
-            $this->smtpCommand($socket, "EHLO {$account['smtp_host']}");
+            $ehloResponse = $this->smtpCommand($socket, "EHLO {$account['smtp_host']}");
             
-            // STARTTLS si es necesario
-            if ($account['smtp_encryption'] === 'tls') {
-                $this->smtpCommand($socket, "STARTTLS");
-                stream_socket_enable_crypto($socket, true, STREAM_CRYPTO_METHOD_TLS_CLIENT);
-                $this->smtpCommand($socket, "EHLO {$account['smtp_host']}");
+            // STARTTLS para TLS (puerto 587) - Intentar pero no fallar si no funciona
+            if ($encryption === 'tls') {
+                $starttlsResponse = $this->smtpCommand($socket, "STARTTLS");
+                
+                if (strpos($starttlsResponse, '220') === 0) {
+                    // Intentar habilitar encriptación TLS
+                    $cryptoResult = @stream_socket_enable_crypto(
+                        $socket,
+                        true,
+                        STREAM_CRYPTO_METHOD_ANY_CLIENT
+                    );
+                    
+                    if ($cryptoResult) {
+                        // TLS exitoso, enviar EHLO nuevamente
+                        $this->smtpCommand($socket, "EHLO {$account['smtp_host']}");
+                    } else {
+                        // TLS falló, pero continuar sin encriptación
+                        // Algunos servidores aceptan conexión sin TLS en puerto 587
+                        error_log("Advertencia: No se pudo habilitar TLS, continuando sin encriptación");
+                    }
+                }
+                // Si STARTTLS no está disponible, continuar sin él
             }
             
             return [

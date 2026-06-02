@@ -143,26 +143,16 @@ class IMAPReader {
         // Extraer cuerpo del mensaje
         $body = $this->getEmailBody($connection, $emailNumber, $structure);
         
-        // Buscar o crear cliente
-        $clientId = $this->findOrCreateClient($fromEmail, $fromName);
-        
-        if (!$clientId) {
-            return [
-                'success' => false,
-                'message' => 'No se pudo crear/encontrar el cliente'
-            ];
-        }
-        
-        // Crear ticket
+        // Crear ticket directamente con información del email
         $ticketData = [
             'subject' => $subject,
             'description' => $body,
-            'client_id' => $clientId,
+            'client_email' => $fromEmail,
+            'client_name' => $fromName,
             'category_id' => $account['default_category_id'] ?? 2, // Consulta General por defecto
             'priority' => $account['default_priority'] ?? 'media',
             'status' => 'abierto',
             'assigned_to' => $account['auto_assign_to'],
-            'created_from_email' => true,
             'email_message_id' => $messageId
         ];
         
@@ -237,42 +227,6 @@ class IMAPReader {
         }
     }
     
-    /**
-     * Buscar o crear cliente por email
-     */
-    private function findOrCreateClient($email, $name) {
-        try {
-            // Buscar cliente existente
-            $stmt = $this->db->prepare("SELECT id FROM users WHERE email = :email");
-            $stmt->execute([':email' => $email]);
-            $user = $stmt->fetch(PDO::FETCH_ASSOC);
-            
-            if ($user) {
-                return $user['id'];
-            }
-            
-            // Crear nuevo cliente
-            $username = strtolower(str_replace(['@', '.', ' '], ['_', '_', '_'], $email));
-            $password = bin2hex(random_bytes(8)); // Contraseña temporal
-            
-            $stmt = $this->db->prepare("
-                INSERT INTO users (username, email, password, full_name, role, is_active)
-                VALUES (:username, :email, :password, :full_name, 'cliente', 1)
-            ");
-            
-            $stmt->execute([
-                ':username' => $username,
-                ':email' => $email,
-                ':password' => password_hash($password, PASSWORD_DEFAULT),
-                ':full_name' => $name
-            ]);
-            
-            return $this->db->lastInsertId();
-        } catch (PDOException $e) {
-            error_log("Error finding/creating client: " . $e->getMessage());
-            return null;
-        }
-    }
     
     /**
      * Obtener cuerpo del email

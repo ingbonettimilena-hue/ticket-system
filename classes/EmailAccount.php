@@ -41,12 +41,12 @@ class EmailAccount {
                     name, email,
                     imap_host, imap_port, imap_encryption, imap_username, imap_password,
                     smtp_host, smtp_port, smtp_encryption, smtp_username, smtp_password,
-                    default_category_id, auto_assign_to, active
+                    default_category_id, auto_assign_to, is_active
                 ) VALUES (
                     :name, :email,
                     :imap_host, :imap_port, :imap_encryption, :imap_username, :imap_password,
                     :smtp_host, :smtp_port, :smtp_encryption, :smtp_username, :smtp_password,
-                    :default_category_id, :auto_assign_to, :active
+                    :default_category_id, :auto_assign_to, :is_active
                 )
             ");
             
@@ -65,7 +65,7 @@ class EmailAccount {
                 ':smtp_password' => $this->encryptPassword($data['smtp_password']),
                 ':default_category_id' => $data['default_category_id'] ?? null,
                 ':auto_assign_to' => $data['auto_assign_to'] ?? null,
-                ':active' => isset($data['is_active']) ? ($data['is_active'] ? 1 : 0) : 1
+                ':is_active' => isset($data['is_active']) ? ($data['is_active'] ? 1 : 0) : 1
             ]);
             
             return $this->db->lastInsertId();
@@ -81,14 +81,12 @@ class EmailAccount {
     public function getById($id, $includePasswords = false) {
         try {
             $stmt = $this->db->prepare("
-                SELECT ea.*, 
+                SELECT ea.*,
                        c.name as category_name,
-                       u.full_name as assigned_to_name,
-                       creator.full_name as created_by_name
+                       u.full_name as assigned_to_name
                 FROM email_accounts ea
                 LEFT JOIN categories c ON ea.default_category_id = c.id
                 LEFT JOIN users u ON ea.auto_assign_to = u.id
-                LEFT JOIN users creator ON ea.created_by = creator.id
                 WHERE ea.id = :id
             ");
             
@@ -125,7 +123,7 @@ class EmailAccount {
             ";
             
             if ($activeOnly) {
-                $sql .= " WHERE ea.active = 1";
+                $sql .= " WHERE ea.is_active = 1";
             }
             
             $sql .= " GROUP BY ea.id ORDER BY ea.created_at DESC";
@@ -303,7 +301,7 @@ class EmailAccount {
         try {
             $stmt = $this->db->query("
                 SELECT * FROM email_accounts
-                WHERE active = 1
+                WHERE is_active = 1
                 ORDER BY last_check ASC
             ");
             
