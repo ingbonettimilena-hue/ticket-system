@@ -7,6 +7,7 @@ require_once __DIR__ . '/config/settings.php';
 require_once __DIR__ . '/classes/User.php';
 require_once __DIR__ . '/classes/Ticket.php';
 require_once __DIR__ . '/classes/Database.php';
+require_once __DIR__ . '/classes/TicketNotifier.php';
 
 // Requerir autenticación
 requireAuth();
@@ -14,6 +15,7 @@ requireAuth();
 $user = new User();
 $ticket = new Ticket();
 $db = Database::getInstance();
+$notifier = new TicketNotifier();
 
 $currentUser = $user->getCurrentUser();
 $role = getCurrentUserRole();
@@ -75,8 +77,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $errors[] = 'El comentario no puede estar vacío';
                 } else {
                     // Pasar todos los parámetros explícitamente, incluyendo is_from_email como 0
-                    if ($ticket->addComment($ticketId, $userId, $comment, $isInternal, 0, null, null)) {
+                    $commentId = $ticket->addComment($ticketId, $userId, $comment, $isInternal, 0, null, null);
+                    if ($commentId) {
                         $success = 'Comentario agregado exitosamente';
+                        
+                        // Enviar notificación al cliente (solo si no es comentario interno)
+                        if (!$isInternal) {
+                            $notificationResult = $notifier->notifyNewComment($ticketId, $commentId);
+                            if ($notificationResult['success']) {
+                                $success .= ' - Notificación enviada al cliente';
+                            } else {
+                                error_log("Error al enviar notificación: " . $notificationResult['message']);
+                            }
+                        }
+                        
                         // Recargar comentarios
                         $comments = $ticket->getComments($ticketId, $includeInternal);
                     } else {
@@ -90,8 +104,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $errors[] = 'No tiene permisos para cambiar el estado';
                 } else {
                     $newStatus = $_POST['status'] ?? '';
+                    $oldStatus = $ticketData['status'];
+                    
                     if ($ticket->changeStatus($ticketId, $newStatus, $userId)) {
                         $success = 'Estado actualizado exitosamente';
+                        
+                        // Enviar notificación al cliente sobre el cambio de estado
+                        $notificationResult = $notifier->notifyStatusChange($ticketId, $oldStatus, $newStatus, $userId);
+                        if ($notificationResult['success']) {
+                            $success .= ' - Notificación enviada al cliente';
+                        } else {
+                            error_log("Error al enviar notificación: " . $notificationResult['message']);
+                        }
+                        
                         $ticketData = $ticket->getTicketById($ticketId);
                         $history = $ticket->getHistory($ticketId);
                     } else {
@@ -109,6 +134,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 } else {
                     if ($ticket->assignTicket($ticketId, $technicianId, $userId)) {
                         $success = 'Ticket asignado exitosamente';
+                        
+                        // Enviar notificación al cliente sobre la asignación
+                        $notificationResult = $notifier->notifyAssignment($ticketId, $technicianId);
+                        if ($notificationResult['success']) {
+                            $success .= ' - Notificación enviada al cliente';
+                        } else {
+                            error_log("Error al enviar notificación: " . $notificationResult['message']);
+                        }
+                        
                         $ticketData = $ticket->getTicketById($ticketId);
                         $history = $ticket->getHistory($ticketId);
                     } else {

@@ -435,7 +435,7 @@
                                     <div style="flex: 1;">
                                         <h4 style="margin-bottom: 0.5rem;">
                                             ${account.name}
-                                            ${account.active == 1 ? '<span class="badge badge-success">Activa</span>' : '<span class="badge badge-secondary">Inactiva</span>'}
+                                            ${account.is_active == 1 ? '<span class="badge badge-success">Activa</span>' : '<span class="badge badge-secondary">Inactiva</span>'}
                                         </h4>
                                         <p style="color: #6c757d; margin-bottom: 0.5rem;">📧 ${account.email}</p>
                                         <p style="color: #6c757d; margin-bottom: 0.5rem; font-size: 0.875rem;">
@@ -592,7 +592,7 @@
                     document.getElementById('smtp_username').value = account.smtp_username;
                     document.getElementById('default_category').value = account.default_category_id || '';
                     document.getElementById('auto_assign_to').value = account.auto_assign_to || '';
-                    document.getElementById('is_active').checked = account.active == 1;
+                    document.getElementById('is_active').checked = account.is_active == 1;
                     
                     // No cargar contraseñas por seguridad
                     document.getElementById('imap_password').value = '';

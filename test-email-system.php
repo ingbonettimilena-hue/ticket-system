@@ -66,7 +66,7 @@ if (empty($accounts)) {
     echo "</tr>";
     
     foreach ($accounts as $account) {
-        $statusBadge = $account['active'] ? 
+        $statusBadge = $account['is_active'] ?
             "<span style='background: #28a745; color: white; padding: 3px 8px; border-radius: 3px;'>Activa</span>" :
             "<span style='background: #6c757d; color: white; padding: 3px 8px; border-radius: 3px;'>Inactiva</span>";
         

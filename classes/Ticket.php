@@ -35,11 +35,14 @@ class Ticket {
             // Generar número de ticket
             $ticketNumber = $this->generateTicketNumber();
             
+            // Generar token de acceso público
+            $accessToken = $this->generateAccessToken($data);
+            
             $query = "INSERT INTO tickets (
                 ticket_number, subject, description, priority, status,
                 category_id, client_id, client_email, client_name, assigned_to, due_date,
-                email_message_id, email_in_reply_to, email_references
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                email_message_id, email_in_reply_to, email_references, access_token
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
             
             $priority = $data['priority'] ?? 'media';
             $status = $data['status'] ?? 'abierto';
@@ -67,7 +70,8 @@ class Ticket {
                 $dueDate,
                 $emailMessageId,
                 $emailInReplyTo,
-                $emailReferences
+                $emailReferences,
+                $accessToken
             ]);
             
             // Registrar en historial
@@ -515,6 +519,23 @@ class Ticket {
         }
         
         return sprintf("%s-%s-%04d", $prefix, $datePart, $sequence);
+    }
+    
+    /**
+     * Generar token de acceso público único
+     *
+     * @param array $data Datos del ticket
+     * @return string Token único
+     */
+    private function generateAccessToken($data) {
+        $uniqueString = implode('|', [
+            $data['subject'] ?? '',
+            $data['client_email'] ?? '',
+            microtime(true),
+            rand(1000, 9999)
+        ]);
+        
+        return hash('sha256', $uniqueString);
     }
     
     /**

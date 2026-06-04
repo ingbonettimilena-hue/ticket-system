@@ -50,10 +50,10 @@ echo "<tr><td>IMAP Port</td><td>{$account['imap_port']}</td></tr>";
 echo "<tr><td>IMAP Encryption</td><td>{$account['imap_encryption']}</td></tr>";
 echo "<tr><td>IMAP Username</td><td>{$account['imap_username']}</td></tr>";
 echo "<tr><td>IMAP Password</td><td>" . (empty($account['imap_password']) ? '❌ VACÍA' : '✅ Configurada (' . strlen($account['imap_password']) . ' caracteres)') . "</td></tr>";
-echo "<tr><td>Activa</td><td>" . ($account['active'] ? '✅ Sí' : '❌ No') . "</td></tr>";
+echo "<tr><td>Activa</td><td>" . ($account['is_active'] ? '✅ Sí' : '❌ No') . "</td></tr>";
 echo "</table>";
 
-if (!$account['active']) {
+if (!$account['is_active']) {
     echo "<p style='color: orange;'>⚠️ La cuenta está INACTIVA. Actívala en la configuración.</p>";
 }
 

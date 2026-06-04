@@ -252,6 +252,7 @@ $recentTickets = $ticket->getAllTickets($filters, 1, 5);
             location.reload();
         }, 300000);
     </script>
+    <script src="assets/js/auto-email-checker.js"></script>
 </body>
 </html>
 

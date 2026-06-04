@@ -156,7 +156,7 @@ class EmailAccount {
                 'name', 'email',
                 'imap_host', 'imap_port', 'imap_encryption', 'imap_username',
                 'smtp_host', 'smtp_port', 'smtp_encryption', 'smtp_username',
-                'default_category_id', 'auto_assign_to', 'active'
+                'default_category_id', 'auto_assign_to', 'is_active'
             ];
             
             foreach ($allowedFields as $field) {

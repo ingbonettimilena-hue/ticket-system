@@ -7,16 +7,19 @@
 require_once __DIR__ . '/EmailAccount.php';
 require_once __DIR__ . '/Ticket.php';
 require_once __DIR__ . '/Database.php';
+require_once __DIR__ . '/EmailFilter.php';
 
 class IMAPReader {
     private $db;
     private $emailAccount;
     private $ticket;
+    private $emailFilter;
     
     public function __construct() {
         $this->db = Database::getInstance()->getConnection();
         $this->emailAccount = new EmailAccount();
         $this->ticket = new Ticket();
+        $this->emailFilter = new EmailFilter();
     }
     
     /**
@@ -62,7 +65,11 @@ class IMAPReader {
             }
             
             // Buscar emails no leídos
-            $emails = imap_search($connection, 'UNSEEN');
+            // Buscar emails de los últimos 30 días (en lugar de solo UNSEEN)
+            // Esto permite procesar emails que fueron abiertos en la casilla
+            // La tabla processed_emails evitará duplicados
+            $date = date('d-M-Y', strtotime('-30 days'));
+            $emails = imap_search($connection, "SINCE \"$date\"");
             
             if (!$emails) {
                 imap_close($connection);
@@ -142,6 +149,41 @@ class IMAPReader {
         
         // Extraer cuerpo del mensaje
         $body = $this->getEmailBody($connection, $emailNumber, $structure);
+        
+        // ===== NUEVO: Verificar filtros de email =====
+        $emailData = [
+            'from_email' => $fromEmail,
+            'subject' => $subject,
+            'body' => $body
+        ];
+        
+        $filterResult = $this->emailFilter->shouldFilterEmail($emailData, $account['id']);
+        
+        if ($filterResult['should_filter']) {
+            // Registrar email filtrado
+            $this->emailFilter->logFilteredEmail(
+                $account['id'],
+                $messageId,
+                $fromEmail,
+                $subject,
+                $filterResult['filter_id'],
+                $filterResult['reason'],
+                $filterResult['action']
+            );
+            
+            // Marcar como procesado para no volver a intentar
+            $this->markEmailAsProcessed($account['id'], $messageId, null);
+            
+            // Marcar como leído en el servidor
+            imap_setflag_full($connection, $emailNumber, "\\Seen");
+            
+            return [
+                'success' => false,
+                'message' => 'Email filtrado: ' . $filterResult['reason'],
+                'filtered' => true
+            ];
+        }
+        // ===== FIN NUEVO =====
         
         // Crear ticket directamente con información del email
         $ticketData = [

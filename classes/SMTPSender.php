@@ -23,17 +23,21 @@ class SMTPSender {
         $account = $this->emailAccount->getById($accountId, true);
         
         if (!$account) {
+            error_log("SMTPSender: Cuenta de email no encontrada (ID: $accountId)");
             return [
                 'success' => false,
                 'message' => 'Cuenta de email no encontrada'
             ];
         }
         
+        error_log("SMTPSender: Intentando enviar email a $to desde {$account['email']}");
+        
         try {
             // Crear socket de conexión
             $smtp = $this->connectToSMTP($account);
             
             if (!$smtp['success']) {
+                error_log("SMTPSender: Error de conexión - " . $smtp['message']);
                 return $smtp;
             }
             
@@ -42,14 +46,43 @@ class SMTPSender {
             // Autenticación
             $auth = $this->authenticateSMTP($socket, $account);
             if (!$auth['success']) {
+                error_log("SMTPSender: Error de autenticación - " . $auth['message']);
                 fclose($socket);
                 return $auth;
             }
             
+            error_log("SMTPSender: Autenticación exitosa");
+            
             // Enviar comandos SMTP
-            $this->smtpCommand($socket, "MAIL FROM: <{$account['email']}>");
-            $this->smtpCommand($socket, "RCPT TO: <$to>");
-            $this->smtpCommand($socket, "DATA");
+            $mailFromResponse = $this->smtpCommand($socket, "MAIL FROM: <{$account['email']}>");
+            if (strpos($mailFromResponse, '250') !== 0) {
+                error_log("SMTPSender: Error en MAIL FROM - $mailFromResponse");
+                fclose($socket);
+                return [
+                    'success' => false,
+                    'message' => 'Error en MAIL FROM: ' . $mailFromResponse
+                ];
+            }
+            
+            $rcptToResponse = $this->smtpCommand($socket, "RCPT TO: <$to>");
+            if (strpos($rcptToResponse, '250') !== 0) {
+                error_log("SMTPSender: Error en RCPT TO - $rcptToResponse");
+                fclose($socket);
+                return [
+                    'success' => false,
+                    'message' => 'Error en RCPT TO: ' . $rcptToResponse
+                ];
+            }
+            
+            $dataResponse = $this->smtpCommand($socket, "DATA");
+            if (strpos($dataResponse, '354') !== 0) {
+                error_log("SMTPSender: Error en DATA - $dataResponse");
+                fclose($socket);
+                return [
+                    'success' => false,
+                    'message' => 'Error en DATA: ' . $dataResponse
+                ];
+            }
             
             // Construir mensaje
             $message = $this->buildMessage($account['email'], $to, $subject, $body, $isHtml, $attachments);
@@ -58,16 +91,20 @@ class SMTPSender {
             fputs($socket, $message . "\r\n.\r\n");
             $response = fgets($socket, 512);
             
+            error_log("SMTPSender: Respuesta final del servidor - $response");
+            
             // Cerrar conexión
             $this->smtpCommand($socket, "QUIT");
             fclose($socket);
             
             if (strpos($response, '250') === 0) {
+                error_log("SMTPSender: Email enviado exitosamente a $to");
                 return [
                     'success' => true,
                     'message' => 'Email enviado exitosamente'
                 ];
             } else {
+                error_log("SMTPSender: Error al enviar email - $response");
                 return [
                     'success' => false,
                     'message' => 'Error al enviar email: ' . $response
@@ -75,6 +112,7 @@ class SMTPSender {
             }
             
         } catch (Exception $e) {
+            error_log("SMTPSender: Excepción - " . $e->getMessage());
             return [
                 'success' => false,
                 'message' => 'Error: ' . $e->getMessage()
@@ -187,8 +225,15 @@ class SMTPSender {
                 ];
             }
             
-            // Leer respuesta de bienvenida
-            $response = fgets($socket, 512);
+            // Leer respuesta de bienvenida (puede ser multi-línea)
+            $response = '';
+            while ($line = fgets($socket, 512)) {
+                $response .= $line;
+                // Si la línea no tiene guión después del código, es la última
+                if (preg_match('/^\d{3} /', $line)) {
+                    break;
+                }
+            }
             
             if (strpos($response, '220') !== 0) {
                 fclose($socket);
@@ -199,7 +244,7 @@ class SMTPSender {
             }
             
             // EHLO
-            $ehloResponse = $this->smtpCommand($socket, "EHLO {$account['smtp_host']}");
+            $ehloResponse = $this->smtpCommand($socket, "EHLO {$account['smtp_host']}", true);
             
             // STARTTLS para TLS (puerto 587) - Intentar pero no fallar si no funciona
             if ($encryption === 'tls') {
@@ -266,9 +311,23 @@ class SMTPSender {
     /**
      * Enviar comando SMTP y obtener respuesta
      */
-    private function smtpCommand($socket, $command) {
+    private function smtpCommand($socket, $command, $multiline = false) {
         fputs($socket, $command . "\r\n");
-        return fgets($socket, 512);
+        
+        if ($multiline) {
+            // Leer respuesta multi-línea
+            $response = '';
+            while ($line = fgets($socket, 512)) {
+                $response .= $line;
+                // Si la línea no tiene guión después del código, es la última
+                if (preg_match('/^\d{3} /', $line)) {
+                    break;
+                }
+            }
+            return $response;
+        } else {
+            return fgets($socket, 512);
+        }
     }
     
     /**
